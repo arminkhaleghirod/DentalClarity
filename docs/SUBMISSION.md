@@ -21,6 +21,11 @@ DentalClarity reads the plan the dentist already saved in the practice managemen
 - One screen per procedure: where in the mouth, an illustration, what it is, why it was recommended (only after staff confirm it), what happens during the visit, recovery, and questions to ask.
 - Costs: fees, insurance estimates and patient share per phase, built from the plan with no model involved.
 - Next steps, and narration for every block of text with the transcript on screen and the current sentence highlighted.
+- Ask a question: a drawer where the patient types a question. The answer comes only from the plan, the approved text and the knowledge base, and cites them. Anything clinical, or anything those sources do not cover, is referred to the dental team, and urgent symptoms get a fixed message to contact the practice before any model is called.
+- Ten languages and three reading levels, derived from the staff-approved English text and checked again before display. A section that fails the checks stays in English with a label, never half translated.
+- A take-home PDF booklet of the same presentation.
+
+Staff see which presentations were shown and how long patients spent on each screen, without names or anything the patient typed. When the plan changes in the practice management system, a new version is made, and sections whose facts changed are held until staff write them again.
 
 It explains the plan the dentist made. It does not diagnose, recommend treatment, or try to persuade anyone to accept it.
 
@@ -38,7 +43,7 @@ The pipeline treats the model as a writer of plain-language sentences around fac
 
 All sections run in parallel. Measured cost and latency per presentation are reported in the evaluation below.
 
-The app is written in Rust: an Axum server with SQLite, and a Leptos web app compiled to WebAssembly. Demo mode uses OpenRouter with synthetic data. Clinical mode is designed for the practice's own AWS account (Bedrock and Polly) and refuses to construct the OpenRouter client in code.
+The app is written in Rust: an Axum server with SQLite, and a Leptos web app compiled to WebAssembly. Demo mode uses OpenRouter with synthetic data. Clinical mode runs on the practice's own AWS account (Bedrock and Polly), in an opt-in build, and refuses to construct the OpenRouter client in code. It reads the practice's Open Dental database through a connector that refuses any database user that can write. A Windows service and an installer script cover installation on the practice's server.
 
 ## Evaluation
 
@@ -86,7 +91,8 @@ The dry run needs no key and checks the whole flow offline. Every run records mo
 - A patient could feel pushed toward treatment. Pressure wording is blocked, the costs screen labels everything as an estimate, and no screen asks for acceptance.
 - A clinical note may contain identifiers or text that tries to steer the model. Notes are sanitized, note-derived reasons are hidden until staff confirm them, and the safety split tests injected instructions directly.
 - Staff could trust the output too much. The editor shows where each block came from and which checks passed, and an automated review is never presented as clinician approval.
-- Patients who do not read English are only partly served today; translation is planned and not built.
+- A patient could get a poor translation and not know it. Translations come only from the approved English, go through the same checks and a translation review, and every language except English is labelled "Not reviewed", because only English has ClarityEval results. Screen labels and section titles are still in English.
+- A patient could ask something urgent or clinical. Urgent wording triggers a fixed message to contact the practice, clinical questions are declined with a question to take to the dental team, and the drawer says it is not for emergencies.
 
 ## Limitations
 
@@ -94,17 +100,19 @@ The dry run needs no key and checks the whole flow offline. Every run records mo
 - All data is synthetic. There has been no study with patients or practices, so we make no claim about comprehension or outcomes.
 - The automated judge is not calibrated against dentists yet, and the held-out set is small (36 cases), so intervals are wide.
 - The held-out cases and the complete run artifacts are not published yet, which limits independent verification of the results.
-- English only for now. Reading levels, translation, patient questions and the take-home booklet are planned.
+- ClarityEval covers English presentations only. Translations, reading levels and Ask a question are built and run the same checks, but they have no benchmark results yet.
 - The prototype has one shared staff account. Individual accounts, audit attribution and a security assessment are required before any real patient data is used. It is not HIPAA compliant as it stands.
-- The app reads a synthetic practice. The Open Dental connector is not built yet.
+- The demo reads a synthetic practice. The Open Dental connector is built from Open Dental's published schema and tested against a synthetic MySQL and MariaDB copy of it, but not yet against a real Open Dental install.
+- The clinical AWS path (Bedrock and Polly) is built but has not been smoke-tested end to end, and the Windows installer is not built or code-signed yet.
+- The 90 second generation target has not been measured on live runs yet, so we do not claim it.
 
 ## With another month
 
 - Dentist review of all 30 knowledge entries and the illustrations, and a blinded review of 20 to 30 outputs to calibrate the automated judge.
-- Translation into Spanish and Vietnamese with back-translation checks, and three reading levels, each measured in ClarityEval.
-- A grounded "Ask a question" feature that answers only from the plan and the knowledge base, and refers everything else to the dentist.
-- The take-home PDF booklet.
-- The Open Dental connector against a real test install, and the clinical AWS path smoke-tested end to end.
+- Publish the held-out cases, salts and run artifacts so anyone can recompute the commitment and re-score the run.
+- ClarityEval results for Spanish and Vietnamese and for the three reading levels, with back-translation checks, and for Ask a question.
+- Translated screen labels and section titles.
+- The Open Dental connector checked against a real test install, and the clinical AWS path smoke-tested end to end.
 - A small usability session with volunteers reading synthetic plans, measuring recall of what each procedure is and what it costs.
 
 ## Built with
