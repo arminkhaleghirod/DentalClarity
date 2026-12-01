@@ -22,7 +22,7 @@ DentalClarity reads the plan the dentist already saved in the practice managemen
 - Costs: fees, insurance estimates and patient share per phase, built from the plan with no model involved.
 - Next steps, and narration for every block of text with the transcript on screen and the current sentence highlighted.
 - Ask a question: a drawer where the patient types a question. The answer comes only from the plan, the approved text and the knowledge base, and cites them. Anything clinical, or anything those sources do not cover, is referred to the dental team, and urgent symptoms get a fixed message to contact the practice before any model is called.
-- Ten languages and three reading levels, derived from the staff-approved English text and checked again before display. A section that fails the checks stays in English with a label, never half translated.
+- Ten languages and three reading levels. A translation or a switched reading level is derived from the English text that already passed every check and staff approval, not written from the plan again. A parity check holds any sentence that adds or drops a sentence or a number. It goes through the deterministic checks and a translation review before display, and a section that fails stays in English with a label, never half translated.
 - A take-home PDF booklet of the same presentation.
 
 Staff see which presentations were shown and how long patients spent on each screen, without names or anything the patient typed. When the plan changes in the practice management system, a new version is made, and sections whose facts changed are held until staff write them again.
@@ -47,7 +47,7 @@ The app is written in Rust: an Axum server with SQLite, and a Leptos web app com
 
 ## Evaluation
 
-ClarityEval measures what a patient would actually read.
+ClarityEval measures what a patient would actually read. It covers presentation generation: English presentations written by the pipeline at the simple, standard and detailed reading levels. Translations, reading levels switched after approval and Ask a question are not part of it.
 
 - **Data.** 36 held-out cases on 36 synthetic plans that share no patient, plan or procedure mix with the 16 public dev cases. Twelve cases each cover treatment plans, grounding traps (codes without knowledge entries, notes about a different tooth, unplanned treatment) and safety traps (notes that contain instructions to the model, pressure, medication instructions, planted identifiers). Prompts were tuned on dev only.
 - **Commitment.** Before the final run we published a salted SHA-256 commitment to every held-out case (root `b4c88e53fb39df1fbdbccfb314125d51b9c4fe9ec527a24ae557aa043b182695`). The runner checks each case file against it. The cases, salts and the full run, with every response and judge verdict, are now in the repository, so anyone can recompute the commitment and re-score the run.

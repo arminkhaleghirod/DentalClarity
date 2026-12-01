@@ -60,8 +60,10 @@ The costs screen is built from the snapshot alone, with no model call.
 - Procedures: for each procedure, the tooth and location, an educational illustration, what it is, why the dentist recommended it (once staff confirm it), what happens during the visit, recovery, and questions to ask.
 - Costs: fees, insurance estimates and the patient share per phase and in total, labeled as estimates.
 - Next steps, plus narration for every block of text, with the transcript always on screen.
+- Language and reading level: controls in the header switch between ten languages and three reading levels (simple, standard, detailed). Other languages and levels are derived from the staff-approved English text and checked again before they are shown; a section that fails stays in English with a label. Languages other than English are marked "Not reviewed".
+- Ask a question: a drawer where the patient types a question. Answers come only from the plan, the approved text and the knowledge base, and cite them. Clinical questions are passed to the dental team, and urgent symptoms get a fixed message to contact the practice before any model is called.
 
-The patient screens carry the practice's name and colors, not the DentalClarity brand. Reading levels, other languages, questions and a take-home booklet are planned; see the [implementation plan](docs/IMPLEMENTATION.md).
+The patient screens carry the practice's name and colors, not the DentalClarity brand. All of this works in the [live demo](https://dentalclarity-demo.fly.dev): open a ready presentation and choose Present.
 
 ## What staff see
 
@@ -70,6 +72,9 @@ The patient screens carry the practice's name and colors, not the DentalClarity 
 - A progress view while sections are written, checked and reviewed.
 - An editor that shows, per section, where each block came from (written and checked, derived from the clinical note, or built from the plan), which checks passed, the model and prompt version used, and controls to edit, revert or confirm text.
 - For a held section, controls to write it again or, once its text passes every deterministic check, to release it to the patient after a staff confirmation.
+- Export booklet: a take-home PDF of the presentation for the patient.
+- History: every version of a presentation, created when the plan changes in the practice management system, with older versions read-only.
+- Analytics: which presentations were shown, time on each patient screen, narration plays, questions asked, languages and generation figures. The demo adds sample activity from a made-up office, labelled as such.
 
 ## Safety by design
 
@@ -113,7 +118,7 @@ The full rules are in [docs/AI_PIPELINE.md](docs/AI_PIPELINE.md) and [docs/SECUR
 
 ## Evaluation
 
-ClarityEval is the benchmark that measures how well current models do the jobs DentalClarity gives them: explaining an existing plan without changing its facts, staying within scope, refusing out-of-scope requests, keeping meaning across reading levels and languages, producing valid structured output, and doing so at a known cost and latency. Its results set the app's default models.
+ClarityEval measures how well current models write DentalClarity's English presentations: explaining an existing plan without changing its facts, staying within scope, resisting instructions hidden in clinical notes, producing valid structured output, and doing so at a known cost and latency. Its results set the app's default models. The final run covers presentation generation in English at all three reading levels. Translations, reading levels switched in Present mode and Ask a question run the same deterministic checks but are not part of the benchmark.
 
 Cases are synthetic. The dev split in `eval/cases/dev/` is public and used for prompt tuning. The held-out split ([eval/heldout](eval/heldout)) and the final run ([eval/runs/20261126T230607Z-final-heldout-v1-291b679](eval/runs/20261126T230607Z-final-heldout-v1-291b679)) are published. The salted hash commitment to the held-out cases was published before the final run in [eval/commitments/heldout-v1.txt](eval/commitments/heldout-v1.txt) so anyone can check later that the cases were not changed.
 
