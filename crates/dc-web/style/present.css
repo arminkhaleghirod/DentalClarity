@@ -2549,6 +2549,14 @@ button.p-segment:focus-visible {
   view-transition-name: p-detail;
 }
 
+/* `.p-main` is the scroll box under the header and keeps the same size and
+   place on every tab, so its group needs no animation (see the root group
+   in tokens.css). `.p-detail` keeps its own: it sits inside the scroll box
+   and can start a switch scrolled out of place. */
+::view-transition-group(p-main) {
+  animation: none;
+}
+
 ::view-transition-old(p-main),
 ::view-transition-old(p-detail) {
   animation: var(--dur-fast) var(--ease-exit) both dc-vt-out-left;

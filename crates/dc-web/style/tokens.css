@@ -212,6 +212,14 @@
   animation-timing-function: var(--ease-emphasized);
 }
 
+/* A group animation moves and resizes its box, which the browser runs on
+   the main thread with a style pass every frame. The root covers the
+   viewport and never moves, so its group has nothing to animate; its old
+   and new images still cross-fade on the compositor. */
+::view-transition-group(root) {
+  animation: none;
+}
+
 @keyframes dc-vt-out-up {
   to {
     opacity: 0;
