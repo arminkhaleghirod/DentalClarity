@@ -2498,19 +2498,6 @@ a.button {
 .screen-bar-label {
   display: flex;
   justify-content: space-between;
-
-/* Practice chip under the wordmark: the practice's logo or initial and
-   its name. Staff screens stay DentalClarity-branded (DECISIONS P5); this
-   only names the practice the workspace belongs to. */
-.practice-chip {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: -14px 0 14px;
-  padding: 0 6px;
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--color-text-strong);
 }
 
 .screen-bar-track {
@@ -2578,22 +2565,8 @@ a.button {
   margin: 18px 0 0;
   font-size: var(--text-xs);
   color: var(--color-text-subtle);
-
-.practice-mark {
-  width: 28px;
-  height: 28px;
-  flex: none;
-  border-radius: var(--radius-md);
-  background: #1f72c4;
-  color: #ffffff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: var(--text-sm);
-  font-weight: 700;
 }
 
-.practice-mark.has-image,
 .preview-logo.has-image {
   padding: 2px;
   background: #ffffff;
@@ -2774,13 +2747,6 @@ a.button {
   height: 18px;
   margin-top: 1px;
   flex: none;
-}
-
-@media (max-width: 1179px) {
-  .practice-chip {
-    margin: -10px 0 12px;
-    padding: 0;
-  }
 }
 
 @media (max-width: 760px) {
