@@ -12,7 +12,7 @@
 //! | `DC_AI_PROVIDER`            | unset (no provider); `aws`           |
 //! | `DC_AWS_REGION`             | `us-west-2`                          |
 //! | `DC_AWS_PROFILE`            | unset (default credential chain)     |
-//! | `DC_BEDROCK_TEXT_MODEL`     | `anthropic.claude-haiku-5-5`         |
+//! | `DC_BEDROCK_TEXT_MODEL`     | `us.anthropic.claude-haiku-5-5`      |
 //! | `DC_BEDROCK_REVIEWER_MODEL` | the text model                       |
 //! | `DC_BEDROCK_TEMPERATURE`    | `false` (send the request temperature) |
 //! | `DC_POLLY_ENGINE`           | `neural`                             |

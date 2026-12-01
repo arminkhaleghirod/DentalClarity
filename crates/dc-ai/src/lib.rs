@@ -95,7 +95,7 @@ pub mod defaults {
     /// Haiku 5.5 showed no violating sentence through the pipeline in the
     /// final ClarityEval run, with the second-highest faithfulness, at a
     /// fraction of the larger Claude models' cost.
-    pub const CLINICAL_TEXT_MODEL: &str = "anthropic.claude-haiku-5-5";
+    pub const CLINICAL_TEXT_MODEL: &str = "us.anthropic.claude-haiku-5-5";
     /// Polly engine for clinical narration (D16).
     pub const CLINICAL_SPEECH_ENGINE: &str = "neural";
     /// Polly voice for English narration (D16). Other languages use the

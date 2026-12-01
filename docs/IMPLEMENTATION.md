@@ -98,7 +98,7 @@ Progress:
 - Done: the dated price table in `crates/dc-server/prices.toml` (E36), used for reservations and for calls that report no cost.
 - Done: the queue position. `GET /api/staff/jobs/{id}` returns `queue_ahead` and the progress card shows "Queued, N ahead" (E37).
 - Done: the timing benchmark harness, `cargo run -p dc-server --bin dc-bench` (E38), with the `perf/typical` workload in `fixtures/perf/typical.toml`. Scripted results are in [AI_PIPELINE.md](AI_PIPELINE.md#measuring-the-90-second-target). The first run found that every job waited out the progress writer's 250 ms pause after its last section; the writer now wakes when the job is done.
-- Open: the live timing runs (20 runs over at least 2 days on OpenRouter, `--live`) that the 90 s claim needs.
+- Done: live timing runs on 2026-11-30, 20 runs on OpenRouter: p50 22.2 s, p90 31.6 s, max 51.1 s, $0.0215 per run ([AI_PIPELINE.md](AI_PIPELINE.md#results)). They ran on one day from the development machine instead of over two days from the demo host.
 
 ## M5 Editor, Present mode and narration
 
@@ -170,7 +170,7 @@ Acceptance:
 Progress:
 - Done: Bedrock (Converse, structured output through one `output` tool) and Polly (neural, 16 kHz PCM wrapped as WAV) adapters in `dc-ai` behind the `aws` feature, with unit tests for request building, reply parsing, voices and audio that need no network. Default and CI builds do not compile the AWS SDK (DECISIONS D15, D16).
 - Done: clinical mode builds the AWS providers when the server is built with `--features aws` and `DC_AI_PROVIDER=aws` is set; otherwise it keeps the 503 answers. It never constructs OpenRouter (D17). Narration records Polly calls at the engine's price.
-- Pending: the live smoke test (`cargo run -p dc-ai --features aws --example aws_smoke`, synthetic text, one Bedrock and one Polly call). On 2026-11-28 the development account's IAM Identity Center session had expired, so it was not run. Until it runs, the Bedrock model id and the tool-use reply shape are unverified against the live service.
+- Done, with one gap: the live smoke test (`cargo run -p dc-ai --features aws --example aws_smoke`) ran on 2026-11-30 against the development account in us-west-2 with synthetic text. With `us.anthropic.claude-haiku-4-5-20251001-v1:0`, Bedrock returned a valid structured reply through the `output` tool (2.2 s, 624 input and 79 output tokens), and Polly neural Joanna returned 2.7 s of audio. It found that Bedrock refuses the bare id `anthropic.claude-haiku-5-5`; the default is now the US inference profile (D15). Haiku 5.5 itself was refused because the account's quota for it is 0 tokens per minute (AWS default 10 million), an account restriction only AWS Support can lift. Until it is lifted, run the test again with the default model to confirm Haiku 5.5.
 - Done: `dentalclarity service install | uninstall | run` with the `windows-service` crate, under the virtual account `NT SERVICE\DentalClarity` (E28). The commands compile on Windows and other systems; installing and running the service on a clean Windows machine is still to be verified.
 - Done: HTTPS in the server process with rustls, from practice PEM files or a generated local CA (E29), with a test that a client trusting only the exported CA connects and one without it is refused. Device trust steps are in [deploy/windows/README.md](../deploy/windows/README.md).
 - Done: the DPAPI secret store with `dentalclarity secret set | delete` (E30), holding the AWS access key and the local CA key.

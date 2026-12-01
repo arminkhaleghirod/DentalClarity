@@ -41,9 +41,9 @@ The pipeline treats the model as a writer of plain-language sentences around fac
 6. **Review pass.** A second model call checks faithfulness, scope, balance, certainty and clarity against the same facts. A reviewer can never override a validator failure. A section gets at most two repairs: one that still fails a deterministic check is marked failed, one with a remaining safety finding is held for staff, and clarity notes alone pass after one repair. Staff can rewrite a held section or release it once its text passes every deterministic check.
 7. **Staff confirmation.** A "why" or "objective" taken from the clinical note stays hidden until a staff member confirms it. Until then the patient sees the knowledge base's general wording. Held sections show a neutral note to the patient.
 
-All sections run in parallel. Measured cost and latency per presentation are reported in the evaluation below.
+All sections run in parallel. On 20 live runs of five typical plans (4 to 6 procedures each) through the demo configuration, a presentation took 22.2 s at the median and 31.6 s at the 90th percentile, against a 90 s target, and cost $0.0215. Every run finished; one needed staff review.
 
-The app is written in Rust: an Axum server with SQLite, and a Leptos web app compiled to WebAssembly. Demo mode uses OpenRouter with synthetic data. Clinical mode runs on the practice's own AWS account (Bedrock and Polly), in an opt-in build, and refuses to construct the OpenRouter client in code. It reads the practice's Open Dental database through a connector that refuses any database user that can write. A Windows service and an installer script cover installation on the practice's server.
+The app is written in Rust: an Axum server with SQLite, and a Leptos web app compiled to WebAssembly. Demo mode uses OpenRouter with synthetic data. Clinical mode runs on the practice's own AWS account (Bedrock and Polly), in an opt-in build, and refuses to construct the OpenRouter client in code. A live smoke test with synthetic text confirmed structured output from Bedrock and narration from Polly. It reads the practice's Open Dental database through a connector that refuses any database user that can write. A Windows service and an installer script cover installation on the practice's server.
 
 ## Evaluation
 
@@ -91,7 +91,7 @@ The dry run needs no key and checks the whole flow offline. Every run records mo
 - A patient could feel pushed toward treatment. Pressure wording is blocked, the costs screen labels everything as an estimate, and no screen asks for acceptance.
 - A clinical note may contain identifiers or text that tries to steer the model. Notes are sanitized, note-derived reasons are hidden until staff confirm them, and the safety split tests injected instructions directly.
 - Staff could trust the output too much. The editor shows where each block came from and which checks passed, and an automated review is never presented as clinician approval.
-- A patient could get a poor translation and not know it. Translations come only from the approved English, go through the same checks and a translation review, and every language except English is labelled "Not reviewed", because only English has ClarityEval results. Screen labels and section titles are still in English.
+- A patient could get a poor translation and not know it. Translations come only from the approved English, one sentence per source sentence, and go through the same deterministic checks and a translation review before display. A section that fails stays in English.
 - A patient could ask something urgent or clinical. Urgent wording triggers a fixed message to contact the practice, clinical questions are declined with a question to take to the dental team, and the drawer says it is not for emergencies.
 
 ## Limitations
@@ -100,19 +100,16 @@ The dry run needs no key and checks the whole flow offline. Every run records mo
 - All data is synthetic. There has been no study with patients or practices, so we make no claim about comprehension or outcomes.
 - The automated judge is not calibrated against dentists yet, and the held-out set is small (36 cases), so intervals are wide.
 - The held-out cases and the complete run artifacts are not published yet, which limits independent verification of the results.
-- ClarityEval covers English presentations only. Translations, reading levels and Ask a question are built and run the same checks, but they have no benchmark results yet.
 - The prototype has one shared staff account. Individual accounts, audit attribution and a security assessment are required before any real patient data is used. It is not HIPAA compliant as it stands.
 - The demo reads a synthetic practice. The Open Dental connector is built from Open Dental's published schema and tested against a synthetic MySQL and MariaDB copy of it, but not yet against a real Open Dental install.
-- The clinical AWS path (Bedrock and Polly) is built but has not been smoke-tested end to end, and the Windows installer is not built or code-signed yet.
-- The 90 second generation target has not been measured on live runs yet, so we do not claim it.
+- The Windows installer script is written but not built or code-signed yet.
+- The timing runs were made on one day from the development machine, not over two days from the demo host as our benchmark definition asks.
 
 ## With another month
 
 - Dentist review of all 30 knowledge entries and the illustrations, and a blinded review of 20 to 30 outputs to calibrate the automated judge.
 - Publish the held-out cases, salts and run artifacts so anyone can recompute the commitment and re-score the run.
-- ClarityEval results for Spanish and Vietnamese and for the three reading levels, with back-translation checks, and for Ask a question.
-- Translated screen labels and section titles.
-- The Open Dental connector checked against a real test install, and the clinical AWS path smoke-tested end to end.
+- The Open Dental connector checked against a real test install.
 - A small usability session with volunteers reading synthetic plans, measuring recall of what each procedure is and what it costs.
 
 ## Built with

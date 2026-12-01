@@ -17,8 +17,8 @@ Tags: [C] is confirmed by the owner (DECISIONS id given). [P] is proposed by eng
 
 | Slot | Used by | Demo provider | Clinical provider | Demo model | Clinical model |
 |---|---|---|---|---|---|
-| `writer` | section writer, repair | OpenRouter | Bedrock | `deepseek/deepseek-v4.1-flash-1017`, high reasoning effort [C, D4] | `anthropic.claude-haiku-5-5` [P, D15] |
-| `reviewer` | AI review pass | OpenRouter | Bedrock | TBD, selected via ClarityEval. [P] Prefer a different model family from `writer` | `anthropic.claude-haiku-5-5`, the writer's model, until a second family is measured on Bedrock [P, D15] |
+| `writer` | section writer, repair | OpenRouter | Bedrock | `deepseek/deepseek-v4.1-flash-1017`, high reasoning effort [C, D4] | `us.anthropic.claude-haiku-5-5` [P, D15] |
+| `reviewer` | AI review pass | OpenRouter | Bedrock | TBD, selected via ClarityEval. [P] Prefer a different model family from `writer` | `us.anthropic.claude-haiku-5-5`, the writer's model, until a second family is measured on Bedrock [P, D15] |
 | `translator` | language variants | OpenRouter | Bedrock | `deepseek/deepseek-v4.1-flash-1017`, high reasoning effort [C, D4] | the writer's model [P, D15] |
 | `qa` | "Ask a question" in the UI (the role id stays `qa`) | OpenRouter | Bedrock | `deepseek/deepseek-v4.1-flash-1017`, high reasoning effort [C, D4] | the writer's model [P, D15] |
 | `tts` | narration | OpenRouter | Polly | `heygen/heygen-voice-1-turbo` [C, D4] | `neural` engine, voice Joanna for English, provisional until a listening test [P, D16] |
@@ -516,6 +516,20 @@ Implemented in M4:
 `cargo run -p dc-server --bin dc-bench -- --runs 4` runs every plan in `fixtures/perf/typical.toml` through the server's job runner on an in-memory database, one job at a time, and prints the figures above as Markdown (`--json <file>` also writes them as JSON). Without `--live` a scripted model answers every call with a reply that passes the checks; `--latency-ms 4000-15000` gives each call a latency drawn evenly from that range. `--live` calls OpenRouter with the demo defaults and `OPENROUTER_API_KEY`, and `--max-usd` (default 2) caps the run's spend (DECISIONS E38).
 
 ### Results
+
+Live runs on 2026-11-30: 20 runs (each `perf/typical` plan 4 times) with `--live`, DeepSeek v4.1 Flash on OpenRouter, from the development machine (Windows 11). They were made on one day from the development machine, not over two days from a host like the demo deployment, so they meet the definition except for those two conditions.
+
+| Runs | p50 | p90 | Max | Repair rate | Cost per run |
+|---|---|---|---|---|---|
+| 20 | 22.2 s | 31.6 s | 51.1 s | 32.7% | $0.0215 |
+
+| Stage | Calls | Mean latency | Max latency |
+|---|---|---|---|
+| write | 156 | 6.6 s | 19.3 s |
+| review | 197 | 4.8 s | 35.0 s |
+| repair | 55 | 3.9 s | 9.2 s |
+
+Nineteen runs succeeded and one ended in `needs_review`; none failed. The slowest run (51.1 s) needed four repairs.
 
 Scripted runs on 2026-11-28, on the development machine (Windows 11), 20 runs each. They measure the server, not the model, so they do not count toward the target or the claim rule.
 

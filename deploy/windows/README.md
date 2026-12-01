@@ -64,7 +64,7 @@ A certificate from the practice's IT or internal CA is the better choice where o
 
 ## AWS permissions
 
-Give the access key an IAM user or role with only these permissions, in the configured region:
+Give the access key an IAM user or role with only these permissions. The default model id is the US cross-region inference profile, which Bedrock routes to us-east-1, us-east-2 or us-west-2, so the policy names the model in all three:
 
 ```json
 {
@@ -74,8 +74,10 @@ Give the access key an IAM user or role with only these permissions, in the conf
       "Effect": "Allow",
       "Action": "bedrock:InvokeModel",
       "Resource": [
-        "arn:aws:bedrock:us-west-2::foundation-model/anthropic.claude-haiku-5-5*",
-        "arn:aws:bedrock:us-west-2:ACCOUNT_ID:inference-profile/*anthropic.claude-haiku-5-5*"
+        "arn:aws:bedrock:us-east-1::foundation-model/anthropic.claude-haiku-5-5",
+        "arn:aws:bedrock:us-east-2::foundation-model/anthropic.claude-haiku-5-5",
+        "arn:aws:bedrock:us-west-2::foundation-model/anthropic.claude-haiku-5-5",
+        "arn:aws:bedrock:us-west-2:ACCOUNT_ID:inference-profile/us.anthropic.claude-haiku-5-5"
       ]
     },
     { "Effect": "Allow", "Action": "polly:SynthesizeSpeech", "Resource": "*" }
@@ -83,7 +85,7 @@ Give the access key an IAM user or role with only these permissions, in the conf
 }
 ```
 
-The Converse API is authorized by `bedrock:InvokeModel`. Model access must be enabled for the account in the Bedrock console. A long-lived access key needs rotation; short-lived credentials (for example IAM Roles Anywhere) are an open item in docs/SECURITY.md.
+The Converse API is authorized by `bedrock:InvokeModel`. The account also needs a Bedrock quota above zero for the model; a new account can start at zero for newer models, and only AWS Support can lift that. A long-lived access key needs rotation; short-lived credentials (for example IAM Roles Anywhere) are an open item in docs/SECURITY.md.
 
 ## Without the installer
 
