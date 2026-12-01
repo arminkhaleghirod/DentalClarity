@@ -196,6 +196,16 @@ pub async fn run(
         }
     });
 
+    tokio::task::spawn_blocking(|| {
+        let started = std::time::Instant::now();
+        let files = crate::assets::precompress();
+        tracing::debug!(
+            files,
+            elapsed_ms = started.elapsed().as_millis() as u64,
+            "compressed the web app"
+        );
+    });
+
     let app = router(state).into_make_service_with_connect_info::<SocketAddr>();
     match tls_material {
         Some(material) => {

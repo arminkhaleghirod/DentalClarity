@@ -203,6 +203,44 @@ async fn responses_carry_security_headers() {
 }
 
 #[tokio::test]
+async fn api_responses_are_compressed_when_the_client_accepts_it() {
+    let app = app(Mode::Demo).await;
+    let mut client = Client::new(app.clone());
+    client.send(Method::POST, "/api/visit", None).await;
+    let cookie = client.cookie.clone().unwrap();
+    let get = |uri: &'static str, accept: Option<&'static str>| {
+        let mut req = Request::get(uri).header(header::COOKIE, cookie.clone());
+        if let Some(accept) = accept {
+            req = req.header(header::ACCEPT_ENCODING, accept);
+        }
+        app.clone().oneshot(req.body(Body::empty()).unwrap())
+    };
+
+    let br = get("/api/staff/dashboard", Some("gzip, deflate, br"))
+        .await
+        .unwrap();
+    assert_eq!(br.status(), StatusCode::OK);
+    assert_eq!(br.headers()[header::CONTENT_ENCODING], "br");
+    assert_eq!(br.headers()[header::VARY], "accept-encoding");
+    assert_eq!(br.headers()[header::CACHE_CONTROL], "no-store");
+    let compressed = axum::body::to_bytes(br.into_body(), 1 << 20).await.unwrap();
+    let mut json = Vec::new();
+    brotli::BrotliDecompress(&mut &compressed[..], &mut json).unwrap();
+    let rows: Vec<PatientRow> = serde_json::from_slice(&json).unwrap();
+    assert!(!rows.is_empty());
+
+    let gzip = get("/api/staff/dashboard", Some("gzip")).await.unwrap();
+    assert_eq!(gzip.headers()[header::CONTENT_ENCODING], "gzip");
+
+    let plain = get("/api/staff/dashboard", None).await.unwrap();
+    assert!(plain.headers().get(header::CONTENT_ENCODING).is_none());
+
+    // Small responses are not worth it.
+    let health = get("/api/health", Some("br")).await.unwrap();
+    assert!(health.headers().get(header::CONTENT_ENCODING).is_none());
+}
+
+#[tokio::test]
 async fn demo_visitor_gets_a_session_and_the_dashboard() {
     let mut client = Client::new(app(Mode::Demo).await);
     let unauthenticated = client.send(Method::GET, "/api/staff/dashboard", None).await;

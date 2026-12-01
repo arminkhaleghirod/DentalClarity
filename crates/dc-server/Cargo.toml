@@ -31,7 +31,9 @@ argon2 = { version = "0.5", features = ["std"] }
 async-trait.workspace = true
 axum.workspace = true
 base64 = "0.22"
+brotli = "8"
 dotenvy = "0.15"
+flate2 = "1"
 futures = "0.3"
 dc-ai.workspace = true
 dc-booklet.workspace = true
