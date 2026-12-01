@@ -82,6 +82,10 @@ pub struct AnalyticsResponse {
     pub languages: Vec<LanguageStats>,
     /// Presentations shown in Present mode, most recently shown first.
     pub presented: Vec<PresentedRow>,
+    /// The figures include made-up sample activity. Only demo mode adds it,
+    /// so the public demo has something to show; clinical mode never does.
+    #[serde(default)]
+    pub sample: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -149,6 +153,10 @@ pub struct PresentedRow {
     /// How many of the five screens the patient opened.
     pub screens_viewed: u32,
     pub narration_plays: u32,
+    /// A made-up row from the demo's sample activity. Its presentation does
+    /// not exist, so the screen does not link to it.
+    #[serde(default)]
+    pub sample: bool,
 }
 
 #[cfg(test)]

@@ -3,7 +3,10 @@
 //! `POST /api/present/analytics` takes screen-time and narration reports from
 //! the patient screens; `GET /api/staff/analytics` summarizes them with the
 //! generation history of the caller's presentations. Only screen names,
-//! durations and counts are stored (migration 0009).
+//! durations and counts are stored (migration 0009). In demo mode the
+//! summary also includes made-up sample activity (module `sample`, DECISIONS E39).
+
+mod sample;
 
 use super::presentations::{owner_scope, parse_level};
 use crate::http::{Failure, JsonBody};
@@ -12,10 +15,12 @@ use crate::{AppState, jobs};
 use axum::Json;
 use axum::extract::{Query, State};
 use axum::http::StatusCode;
+use dc_core::Mode;
 use dc_core::analytics::{
     ANALYTICS_PERIODS, AnalyticsResponse, GenerationStats, LanguageStats, MAX_VIEW_SECONDS,
     PresentEvent, PresentScreen, PresentStats, PresentedRow, ScreenStats,
 };
+use dc_core::content::ReadingLevel;
 use serde::Deserialize;
 use std::time::Duration;
 
@@ -102,15 +107,79 @@ pub async fn summary(
         ));
     }
     let owner = owner_scope(&state, &session);
-    let since_ms = jobs::now_ms() - i64::from(days) * 86_400_000;
-    Ok(Json(AnalyticsResponse {
-        days,
-        generation: generation(&state, &owner, since_ms / 1000).await?,
-        present: present_totals(&state, &owner, since_ms).await?,
+    let now_ms = jobs::now_ms();
+    let since_ms = now_ms - i64::from(days) * 86_400_000;
+    let (generation, write_seconds) = generation(&state, &owner, since_ms / 1000).await?;
+    let (present, showing_seconds) = present_totals(&state, &owner, since_ms).await?;
+    let mut activity = Activity {
+        generation,
+        write_seconds,
+        present,
+        showing_seconds,
         screens: screens(&state, &owner, since_ms).await?,
         languages: languages(&state, &owner, since_ms).await?,
         presented: presented(&state, &owner, since_ms).await?,
-    }))
+    };
+    // Sample activity is for the public demo only. Clinical mode reports
+    // the practice's own activity and nothing else.
+    let sample = state.mode == Mode::Demo && {
+        let patients = state.pms.search_patients("").await.unwrap_or_default();
+        sample::add(&mut activity, &patients, now_ms, days)
+    };
+    Ok(Json(activity.finish(days, sample)))
+}
+
+/// The summary before percentiles are taken and rows are ordered, so demo
+/// sample activity can be merged in.
+struct Activity {
+    generation: GenerationStats,
+    /// Seconds each finished job took to write.
+    write_seconds: Vec<f64>,
+    present: PresentStats,
+    /// Seconds of each showing.
+    showing_seconds: Vec<f64>,
+    screens: Vec<ScreenStats>,
+    languages: Vec<LanguageStats>,
+    presented: Vec<PresentedRow>,
+}
+
+impl Activity {
+    fn finish(mut self, days: u32, sample: bool) -> AnalyticsResponse {
+        self.generation.p50_seconds = percentile(&mut self.write_seconds, 50);
+        self.generation.p90_seconds = percentile(&mut self.write_seconds, 90);
+        self.present.median_seconds =
+            percentile(&mut self.showing_seconds, 50).map(|s| s.round() as u64);
+        self.languages.sort_by(|a, b| {
+            b.presentations
+                .cmp(&a.presentations)
+                .then_with(|| a.language.cmp(&b.language))
+                .then_with(|| level_rank(a.reading_level).cmp(&level_rank(b.reading_level)))
+        });
+        // RFC 3339 times in one format sort as text.
+        self.presented
+            .sort_by(|a, b| b.last_presented_at.cmp(&a.last_presented_at));
+        self.presented.truncate(PRESENTED_ROWS);
+        AnalyticsResponse {
+            days,
+            generation: self.generation,
+            present: self.present,
+            screens: self.screens,
+            languages: self.languages,
+            presented: self.presented,
+            sample,
+        }
+    }
+}
+
+/// Most rows in the "Shown to patients" table: the most recently shown.
+const PRESENTED_ROWS: usize = 50;
+
+fn level_rank(level: ReadingLevel) -> u8 {
+    match level {
+        ReadingLevel::Simple => 0,
+        ReadingLevel::Standard => 1,
+        ReadingLevel::Detailed => 2,
+    }
 }
 
 fn count(n: i64) -> u32 {
@@ -123,7 +192,7 @@ async fn generation(
     state: &AppState,
     owner: &str,
     since_s: i64,
-) -> Result<GenerationStats, Failure> {
+) -> Result<(GenerationStats, Vec<f64>), Failure> {
     // The full-presentation job of each presentation; single-section
     // regenerations carry a section key.
     let jobs: Vec<(String, Option<i64>, Option<i64>)> = sqlx::query_as(
@@ -151,8 +220,6 @@ async fn generation(
             durations.push((f - s).max(0) as f64 / 1000.0);
         }
     }
-    stats.p50_seconds = percentile(&mut durations, 50);
-    stats.p90_seconds = percentile(&mut durations, 90);
 
     let sections: Vec<(String, i64, f64)> = sqlx::query_as(
         "SELECT s.state, COUNT(*), COALESCE(SUM(s.cost_usd), 0)
@@ -186,7 +253,7 @@ async fn generation(
     .await?;
     stats.staff_edits = count(edits);
     stats.notes_confirmed = count(notes);
-    Ok(stats)
+    Ok((stats, durations))
 }
 
 /// The `p`th percentile by the nearest-rank method; the median of an even
@@ -228,7 +295,7 @@ async fn present_totals(
     state: &AppState,
     owner: &str,
     since_ms: i64,
-) -> Result<PresentStats, Failure> {
+) -> Result<(PresentStats, Vec<f64>), Failure> {
     let (sessions, presentations, seconds, plays): (i64, i64, i64, i64) = sqlx::query_as(concat!(
         "SELECT COUNT(DISTINCT CASE WHEN e.kind = 'open' THEN e.session END),
                 COUNT(DISTINCT CASE WHEN e.kind = 'open' THEN e.presentation_id END),
@@ -249,7 +316,7 @@ async fn present_totals(
     .bind(since_ms)
     .fetch_all(&state.db)
     .await?;
-    let mut showing: Vec<f64> = per_session.iter().map(|(s,)| *s as f64).collect();
+    let showing: Vec<f64> = per_session.iter().map(|(s,)| *s as f64).collect();
     // qa_conversations.asked_at is in seconds.
     let (questions,): (i64,) = sqlx::query_as(
         "SELECT COUNT(*) FROM qa_conversations q JOIN presentations p ON p.id = q.presentation_id
@@ -259,14 +326,15 @@ async fn present_totals(
     .bind(since_ms / 1000)
     .fetch_one(&state.db)
     .await?;
-    Ok(PresentStats {
+    let stats = PresentStats {
         sessions: count(sessions),
         presentations: count(presentations),
         seconds: seconds.max(0) as u64,
-        median_seconds: percentile(&mut showing, 50).map(|s| s.round() as u64),
+        median_seconds: None,
         narration_plays: count(plays),
         questions: count(questions),
-    })
+    };
+    Ok((stats, showing))
 }
 
 /// Presentations created since `since_ms`, and their showings, by language
@@ -282,8 +350,7 @@ async fn languages(
                               WHERE e.presentation_id = p.id AND e.kind = 'open' AND e.at >= ?2)), 0)
          FROM presentations p
          WHERE p.owner_scope = ?1 AND p.created_at >= ?2 / 1000
-         GROUP BY p.language, p.reading_level
-         ORDER BY COUNT(*) DESC, p.language, p.reading_level",
+         GROUP BY p.language, p.reading_level",
     )
     .bind(owner)
     .bind(since_ms)
@@ -362,6 +429,7 @@ async fn presented(
                 seconds: seconds.max(0) as u64,
                 screens_viewed: count(screens),
                 narration_plays: count(plays),
+                sample: false,
             },
         )
         .collect())

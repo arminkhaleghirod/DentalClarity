@@ -77,6 +77,11 @@ fn Report(report: AnalyticsResponse) -> impl IntoView {
         .checked_div(finished)
         .map_or_else(|| "None yet".to_owned(), |pct| format!("{pct}%"));
     view! {
+        {report.sample.then(|| view! {
+            <p class="analytics-sample reveal" role="note">
+                "Includes sample activity from a made-up office so the demo has something to show. Your own activity in this demo is added on top."
+            </p>
+        })}
         <section class="stat-cards reveal" aria-label="Summary">
             <div class="stat-card">
                 <h2>"Shown to patients"</h2>
@@ -113,21 +118,41 @@ fn Report(report: AnalyticsResponse) -> impl IntoView {
                     <h2 id="generation-head">"Generation"</h2>
                     <p>{format!("Presentations created in the last {} days", report.days)}</p>
                 </div>
-                <dl class="facts">
-                    <div><dt>"Created"</dt><dd>{g.presentations}</dd></div>
-                    <div><dt>"Ready"</dt><dd>{g.succeeded}</dd></div>
-                    <div><dt>"Needs review"</dt><dd>{g.needs_review}</dd></div>
-                    <div><dt>"Failed"</dt><dd>{g.failed}</dd></div>
-                    <div><dt>"Ready without review"</dt><dd>{first_pass}</dd></div>
-                    {(g.in_progress > 0).then(|| view! { <div><dt>"In progress"</dt><dd>{g.in_progress}</dd></div> })}
-                    <div><dt>"Sections passed"</dt><dd>{g.sections_passed}</dd></div>
-                    <div><dt>"Sections held"</dt><dd>{g.sections_held}</dd></div>
-                    <div><dt>"Time to write, median"</dt><dd>{seconds_or_none(g.p50_seconds)}</dd></div>
-                    <div><dt>"Time to write, 90th percentile"</dt><dd>{seconds_or_none(g.p90_seconds)}</dd></div>
-                    <div><dt>"Model spend"</dt><dd>{format!("${:.2}", g.cost_usd)}</dd></div>
-                    <div><dt>"Staff edits"</dt><dd>{g.staff_edits}</dd></div>
-                    <div><dt>"Notes confirmed"</dt><dd>{g.notes_confirmed}</dd></div>
-                </dl>
+                <div class="gen-groups">
+                    <div class="gen-group">
+                        <h3>"Outcomes"</h3>
+                        <dl class="gen-facts">
+                            <div><dt>"Created"</dt><dd>{g.presentations}</dd></div>
+                            <div><dt>"Ready"</dt><dd>{g.succeeded}</dd></div>
+                            <div><dt>"Needs review"</dt><dd>{g.needs_review}</dd></div>
+                            <div><dt>"Failed"</dt><dd>{g.failed}</dd></div>
+                            {(g.in_progress > 0).then(|| view! { <div><dt>"In progress"</dt><dd>{g.in_progress}</dd></div> })}
+                            <div><dt>"Ready without review"</dt><dd>{first_pass}</dd></div>
+                        </dl>
+                    </div>
+                    <div class="gen-group">
+                        <h3>"Time and cost"</h3>
+                        <dl class="gen-facts">
+                            <div><dt>"Time to write, median"</dt><dd>{seconds_or_none(g.p50_seconds)}</dd></div>
+                            <div><dt>"Time to write, 90th percentile"</dt><dd>{seconds_or_none(g.p90_seconds)}</dd></div>
+                            <div><dt>"Model spend"</dt><dd>{format!("${:.2}", g.cost_usd)}</dd></div>
+                        </dl>
+                    </div>
+                    <div class="gen-group">
+                        <h3>"Sections"</h3>
+                        <dl class="gen-facts">
+                            <div><dt>"Passed checks"</dt><dd>{g.sections_passed}</dd></div>
+                            <div><dt>"Held from patients"</dt><dd>{g.sections_held}</dd></div>
+                        </dl>
+                    </div>
+                    <div class="gen-group">
+                        <h3>"Staff actions"</h3>
+                        <dl class="gen-facts">
+                            <div><dt>"Staff edits"</dt><dd>{g.staff_edits}</dd></div>
+                            <div><dt>"Notes confirmed"</dt><dd>{g.notes_confirmed}</dd></div>
+                        </dl>
+                    </div>
+                </div>
             </section>
         </div>
 
@@ -220,13 +245,11 @@ fn ScreenBars(screens: Vec<ScreenStats>, total: u64) -> impl IntoView {
                     if s.narration_plays > 0 { format!(" · {}", plural(s.narration_plays, "play", "plays")) } else { String::new() },
                 );
                 view! {
-                    <li>
-                        <div class="screen-bar-label">
-                            <span>{s.screen.label()}</span>
-                            <span class="num">{format!("{share}%")}</span>
-                        </div>
+                    <li class="screen-bar">
+                        <span class="screen-bar-name">{s.screen.label()}</span>
                         <div class="screen-bar-track" aria-hidden="true"><div class="screen-bar-fill" style:width=width></div></div>
-                        <p class="screen-bar-detail">{detail}</p>
+                        <span class="screen-bar-share">{format!("{share}%")}</span>
+                        <span class="screen-bar-detail">{detail}</span>
                     </li>
                 }
             }).collect_view()}
@@ -262,17 +285,34 @@ fn PresentedTable(rows: Vec<PresentedRow>) -> impl IntoView {
                 </thead>
                 <tbody>
                     {rows.into_iter().map(|row| {
-                        let href = presentation_href(&row.presentation_id);
-                        let label = format!("Open presentation for {}", row.patient_display_name);
+                        // Sample rows stand for presentations that do not
+                        // exist, so they get no link.
+                        let (name, action) = if row.sample {
+                            (
+                                view! {
+                                    {row.patient_display_name.clone()}
+                                    " "
+                                    <span class="pill not-started sample-tag">"Sample"</span>
+                                }.into_any(),
+                                ().into_any(),
+                            )
+                        } else {
+                            let href = presentation_href(&row.presentation_id);
+                            let label = format!("Open presentation for {}", row.patient_display_name);
+                            (
+                                view! { <A href=href.clone()>{row.patient_display_name.clone()}</A> }.into_any(),
+                                view! { <A href=href attr:aria-label=label>"Open"</A> }.into_any(),
+                            )
+                        };
                         view! {
                             <tr>
-                                <td class="name"><A href=href.clone()>{row.patient_display_name.clone()}</A></td>
+                                <td class="name">{name}</td>
                                 <td class="num">{timestamp(&row.last_presented_at)}</td>
                                 <td class="num">{row.sessions}</td>
                                 <td class="num">{duration(row.seconds)}</td>
                                 <td class="num">{format!("{} of 5", row.screens_viewed)}</td>
                                 <td class="num">{row.narration_plays}</td>
-                                <td class="action"><A href=href attr:aria-label=label>"Open"</A></td>
+                                <td class="action">{action}</td>
                             </tr>
                         }
                     }).collect_view()}
