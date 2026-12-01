@@ -142,26 +142,44 @@ The screenshots come from a local demo server and can be regenerated with [scrip
 
 ### Run locally
 
-Requirements: Rust 1.88 or newer, the `wasm32-unknown-unknown` target and [Trunk](https://trunkrs.dev).
+DentalClarity runs on your own AWS account: Amazon Bedrock writes and reviews the text, and Amazon Polly reads it aloud. OpenRouter is used only by the public demo.
+
+Requirements:
+
+- Rust 1.88 or newer, the `wasm32-unknown-unknown` target and [Trunk](https://trunkrs.dev).
+- An AWS account with access to Claude Haiku 5.5 on Bedrock (through the US inference profile `us.anthropic.claude-haiku-5-5`) and to Polly, in `us-west-2` by default. The minimal IAM policy is in [deploy/windows/README.md](deploy/windows/README.md#aws-permissions).
+- AWS credentials the SDK can find, such as an IAM Identity Center profile (`aws sso login --profile <profile>`).
 
 ```sh
 rustup target add wasm32-unknown-unknown
 cargo install trunk --locked
 
-# Build the web app, then run the server in demo mode.
+# Build the web app.
 cd crates/dc-web && trunk build --release && cd ../..
-cargo run -p dc-server
+
+# Run the server in clinical mode with Bedrock and Polly.
+DC_MODE=clinical DC_AI_PROVIDER=aws DC_AWS_PROFILE=<profile>   cargo run -p dc-server --features aws
 ```
 
-Open http://127.0.0.1:8080. Configuration comes from environment variables or a `.env` file; see [`.env.example`](.env.example). Set `OPENROUTER_API_KEY` to generate new presentations. Without it the app runs and generation reports that the provider is not configured.
+Open http://127.0.0.1:8080. On first start the server prints a one-time setup code in the console; enter it on the setup screen to create the shared staff account. Without `DC_PMS` the server reads the synthetic practice, so you can try it without an Open Dental database. Configuration comes from environment variables or a `.env` file; see [`.env.example`](.env.example) for every setting, including `DC_AWS_REGION`, the Bedrock models, the Polly voice and the Open Dental connection.
 
-Demo mode needs no sign-in. To try clinical mode on your own machine, start the server with `DC_MODE=clinical`. On first start it prints a one-time setup code in the console; enter it on the setup screen to create the shared staff account.
+On Windows, `dentalclarity service install` runs the server as a Windows service, and an Inno Setup script builds an installer; see [deploy/windows/README.md](deploy/windows/README.md).
 
-For frontend work, run `cargo run -p dc-server` and `trunk serve` in `crates/dc-web`, then open http://127.0.0.1:8081. Trunk rebuilds on save and forwards API calls to the server.
+For frontend work, run the server as above and `trunk serve` in `crates/dc-web`, then open http://127.0.0.1:8081. Trunk rebuilds on save and forwards API calls to the server.
 
-Run the tests with `cargo test`.
+Run the tests with `cargo test`. They need no network or AWS account.
 
-### Run with Docker
+### Demo mode
+
+The [live demo](https://dentalclarity-demo.fly.dev) runs in demo mode: synthetic data only, no sign-in, and OpenRouter as the model provider. To run it locally, build the web app as above and start the server with an OpenRouter key:
+
+```sh
+OPENROUTER_API_KEY=<key> cargo run -p dc-server
+```
+
+Demo mode refuses Open Dental and never reads real patient data. Clinical mode never constructs the OpenRouter client.
+
+### Demo with Docker
 
 ```sh
 docker build -f deploy/Dockerfile -t dentalclarity-demo .
