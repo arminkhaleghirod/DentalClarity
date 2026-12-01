@@ -60,7 +60,7 @@ The costs screen is built from the snapshot alone, with no model call.
 - Procedures: for each procedure, the tooth and location, an educational illustration, what it is, why the dentist recommended it (once staff confirm it), what happens during the visit, recovery, and questions to ask.
 - Costs: fees, insurance estimates and the patient share per phase and in total, labeled as estimates.
 - Next steps, plus narration for every block of text, with the transcript always on screen.
-- Language and reading level: controls in the header switch between ten languages and three reading levels (simple, standard, detailed). Other languages and levels are derived from the staff-approved English text and checked again before they are shown; a section that fails stays in English with a label. Languages other than English are marked "Not reviewed".
+- Language and reading level: controls in the header switch between ten languages and three reading levels (simple, standard, detailed). Other languages and levels are derived from the staff-approved English text and checked again before they are shown; a section that fails stays in English with a label.
 - Ask a question: a drawer where the patient types a question. Answers come only from the plan, the approved text and the knowledge base, and cite them. Clinical questions are passed to the dental team, and urgent symptoms get a fixed message to contact the practice before any model is called.
 
 The patient screens carry the practice's name and colors, not the DentalClarity brand. All of this works in the [live demo](https://dentalclarity-demo.fly.dev): open a ready presentation and choose Present.

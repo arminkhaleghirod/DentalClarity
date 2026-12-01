@@ -167,21 +167,15 @@ pub fn LevelControl(language: String, current: ReadingLevel) -> impl IntoView {
     }
 }
 
-/// The header's language select. Languages without ClarityEval results say
-/// they are not reviewed (PRD FR-LANG-05).
+/// The header's language select. It lists each language by name only; the
+/// staff create screen says that other languages are machine-translated
+/// (DECISIONS E32).
 #[component]
 pub fn LanguageSelect(current: String, level: ReadingLevel) -> impl IntoView {
     let variants = use_variants();
     let options = LANGUAGES
         .iter()
-        .map(|l| {
-            let label = if l.tested {
-                l.label()
-            } else {
-                format!("{} · Not reviewed", l.label())
-            };
-            view! { <option value=l.tag selected=l.tag == current>{label}</option> }
-        })
+        .map(|l| view! { <option value=l.tag selected=l.tag == current>{l.label()}</option> })
         .collect_view();
     view! {
         <label class="visually-hidden" for="p-language">"Language"</label>

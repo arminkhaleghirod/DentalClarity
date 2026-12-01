@@ -171,13 +171,8 @@ fn CreateView(patient: PatientDetail, plan: PlanDetail) -> impl IntoView {
                         >
                             {LANGUAGES.iter().map(|l| {
                                 let tag = l.tag;
-                                let label = if l.tested {
-                                    l.label()
-                                } else {
-                                    format!("{} (not reviewed)", l.label())
-                                };
                                 view! {
-                                    <option value=tag selected=move || language.get() == tag>{label}</option>
+                                    <option value=tag selected=move || language.get() == tag>{l.label()}</option>
                                 }
                             }).collect_view()}
                         </select>

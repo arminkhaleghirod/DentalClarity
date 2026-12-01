@@ -279,7 +279,7 @@ Bordered strip (radius 10): cells for Tooth, Code, Phase, Patient est., each wit
 ### 4.11 Language select
 
 - Staff: 34 px, radius 8, 13 px 600 value with chevron (C). Patient: 44 px, radius 10, 15 px (C). Border `--dc-border-control` (P).
-- Opens a listbox. Each language shows its own name and English name ("Español · Spanish"). Tested languages have no marker; untested languages show "Not reviewed" in `#667085` (P, FR-LANG-05).
+- Opens a listbox. Each language shows its own name and English name ("Español · Spanish"). No language carries a marker (DECISIONS E32); the staff create screen says other languages are machine-translated (FR-LANG-05).
 - Selecting an uncached language closes the list and shows the loading state on text blocks (§6) (C).
 
 ### 4.12 Narration player

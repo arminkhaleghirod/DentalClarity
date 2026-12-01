@@ -2,8 +2,8 @@
 //!
 //! Content is written and checked in English. Every other language is
 //! derived from the approved English text. Only languages with ClarityEval
-//! results count as tested; the others are labelled as not reviewed and are
-//! never described as validated (DECISIONS P9).
+//! results count as tested. The others are never described as validated
+//! (DECISIONS P9); the staff create screen says they are machine-translated.
 
 /// The language content is written in before any variant is derived.
 pub const SOURCE_LANGUAGE: &str = "en";
@@ -16,7 +16,7 @@ pub struct Language {
     pub native: &'static str,
     /// English name, used in prompts and staff screens.
     pub english: &'static str,
-    /// Has ClarityEval results. Untested languages show "Not reviewed".
+    /// Has ClarityEval results.
     pub tested: bool,
 }
 

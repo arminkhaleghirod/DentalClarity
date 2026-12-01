@@ -244,10 +244,21 @@
 
 .p-select {
   height: 44px;
-  padding: 0 12px;
+  padding: 0 38px 0 12px;
   border: 1px solid #868e9c;
   border-radius: 10px;
-  background: #ffffff;
+  /* Drawn chevron instead of the native arrow, which sits against the
+     right edge. Gradients, not an image, so the CSP's img-src stays tight. */
+  appearance: none;
+  background-color: #ffffff;
+  background-image:
+    linear-gradient(45deg, transparent 50%, #475467 50%),
+    linear-gradient(135deg, #475467 50%, transparent 50%);
+  background-position:
+    calc(100% - 20px) 50%,
+    calc(100% - 15px) 50%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
   font: inherit;
   font-size: 15px;
   color: #101828;
@@ -2417,7 +2428,10 @@ button.p-segment:focus-visible {
   }
 
   .p-select {
-    padding: 0 8px;
+    padding: 0 32px 0 8px;
+    background-position:
+      calc(100% - 16px) 50%,
+      calc(100% - 11px) 50%;
   }
 
   .p-done {

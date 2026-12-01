@@ -309,6 +309,11 @@ async function main() {
     await settle();
     await shot("patients");
 
+    await navigate("/analytics");
+    await waitFor("analytics", hasText("Where patients spend time"));
+    await settle();
+    await shot("analytics");
+
     if (SKIP_GENERATE) {
       await navigate("/presentations");
       await waitFor("presentation list", hasText("Daniel Okafor"));
