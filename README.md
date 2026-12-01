@@ -168,6 +168,12 @@ The method is described in [docs/CLARITYEVAL.md](docs/CLARITYEVAL.md).
     <td>Staff dashboard</td>
     <td>Patient directory</td>
   </tr>
+  <tr>
+        <td><img src="docs/screenshots/analytics.png" alt="Analytics with time on each patient screen and generation figures, using sample office activity"></td>
+  </tr>
+  <tr>
+    <td>Analytics (the demo adds labelled sample activity)</td>
+  </tr>
 </table>
 
 The screenshots come from a local demo server and can be regenerated with [scripts/screenshots/capture.mjs](scripts/screenshots/capture.mjs).
