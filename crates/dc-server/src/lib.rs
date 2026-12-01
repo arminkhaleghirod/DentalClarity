@@ -38,6 +38,9 @@ use jobs::Jobs;
 use limits::Limits;
 use sqlx::SqlitePool;
 use std::sync::Arc;
+use tower_http::CompressionLevel;
+use tower_http::compression::CompressionLayer;
+use tower_http::compression::predicate::{NotForContentType, Predicate, SizeAbove};
 use tower_http::trace::TraceLayer;
 
 #[derive(Clone)]
@@ -71,6 +74,23 @@ pub fn router(state: AppState) -> Router {
         .nest("/api", api::routes(&state))
         .fallback(assets::serve)
         .layer(from_fn_with_state(state.clone(), security::headers))
+        .layer(compression())
         .layer(TraceLayer::new_for_http())
         .with_state(state)
+}
+
+/// Brotli or gzip, as the client prefers, for JSON and for bundle files whose
+/// precompressed copies are not ready yet (see [`assets::precompress`]).
+/// Level 4 keeps it to milliseconds per response. Audio, raster images and
+/// PDFs are compressed already, and responses under 1 KiB gain too little.
+fn compression() -> CompressionLayer<impl Predicate> {
+    let predicate = SizeAbove::new(1024)
+        .and(NotForContentType::GRPC)
+        .and(NotForContentType::IMAGES)
+        .and(NotForContentType::SSE)
+        .and(NotForContentType::const_new("audio/"))
+        .and(NotForContentType::const_new("application/pdf"));
+    CompressionLayer::new()
+        .quality(CompressionLevel::Precise(4))
+        .compress_when(predicate)
 }
