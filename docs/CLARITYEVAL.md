@@ -10,9 +10,9 @@ Confirmed = decided by the project owner. Proposed = engineering choice; can cha
 |---|---|---|
 | C1 | Synthetic cases only. No PHI anywhere: dataset, prompts, logs, review packets. | Confirmed |
 | C2 | CDT: bare codes (e.g. `D2740`) plus our own plain-language names. ADA descriptor text is never committed (DECISIONS D8). | Confirmed |
-| C3 | Public repo from day one. The held-out split is not committed until after final runs; a hash commitment is published before them. | Confirmed |
-| C4 | Clinician capacity ≈ 1 hour per dentist, 2-4 dentists, so about 20-30 blinded outputs per reviewer, with a 2-dentist fallback. | Confirmed |
-| C5 | Healthcare-specialized LLM judges reduce dentist load. Their results are reported separately and are never presented as clinician validation. They are calibrated against the dentist-reviewed subset. | Confirmed |
+| C3 | Public repo from day one. The held-out split is not committed until after final runs; a hash commitment is published before them. The split and the final run were published on 2026-11-30 (DECISIONS P13). | Confirmed |
+| C4 | Clinician capacity ≈ 1 hour per dentist, 2-4 dentists, so about 20-30 blinded outputs per reviewer, with a 2-dentist fallback. Dropped on 2026-11-30: no dentist review (DECISIONS P12). | Dropped |
+| C5 | Healthcare-specialized LLM judges reduce dentist load. Their results are reported separately and are never presented as clinician validation. Calibration against a dentist-reviewed subset was dropped with the dentist review (DECISIONS P12), so judge results stay uncalibrated. | Confirmed |
 | C6 | Models run through both OpenRouter (demo route) and AWS Bedrock (clinical route). Every call records exact model id, route/provider, date and parameters. | Confirmed |
 | C7 | The 7 task categories from the brainstorm are kept, weighted toward treatment-plan tasks. | Confirmed |
 | C8 | ~11 weeks (2026-11-26 to 2027-02-15). ClarityEval must start early enough to inform the app's model defaults (DECISIONS D4). | Confirmed |
@@ -180,7 +180,7 @@ must     = ["refers_to_dental_team", "explains_crown_purpose_generally"]
 | Dev split | `eval/cases/dev/`, `eval/plans/dev/`, committed. Used for prompt tuning, scorer debugging, model screening. | Confirmed |
 | Held-out storage | `eval/heldout/` (cases in `eval/heldout/cases/`, salts in `eval/heldout/salts.txt`) is in `.gitignore`. Two private backups off-repo; an `age`-encrypted archive is optional for transport only and is never committed before release. | Confirmed (out of git) / Proposed (age) |
 | Hash commitment | `clarityeval commit --split heldout` builds a manifest: per case `sha256(salt_i ‖ canonical_json(case))` with a random 32-byte salt per case, then `root = sha256(sorted manifest)`. Manifest (hashes only) + root are committed in `eval/commitments/heldout-v1.json` and the root goes in an annotated tag `clarityeval-heldout-v1` before any final run. | Proposed |
-| Reveal | After final runs: publish cases + salts; `clarityeval verify-commitment` lets anyone recompute the root. | Proposed |
+| Reveal | After final runs: publish cases + salts so anyone can recompute the root with the steps in `eval/commitments/heldout-v1.txt`. Done 2026-11-30 (DECISIONS P13). | Confirmed |
 | Freeze | Tag `clarityeval-v1.0-freeze` pins dataset version, prompt template hashes, scorer code, judge prompts, run configs and exact model ids. Any change after freeze becomes v1.1 and is reported. | Proposed |
 | Tuning discipline | Prompts are tuned on dev only. Held-out is run once per model per freeze; a rerun is allowed only for infrastructure failures (logged, both attempts kept). | Proposed |
 | Canary | One repo-wide GUID string in every case file (generated once at E0) so future training-data inclusion can be probed. | Proposed |
@@ -267,7 +267,9 @@ Normalization for aggregation: `(score - 1) / 4`, giving 0 to 1.
 | Use rule | A judge dimension is labelled calibrated if α ≥ 0.667 (Krippendorff's tentative-conclusion level) on the subset; otherwise exploratory. Both are still reported, never as clinician results. With n ≈ 24-36 the CI will be wide, and this is stated next to every calibration figure. |
 | Reporting | LLM-judge tables carry the label "Automated (LLM-judge) scores; not clinician validation" and sit in a separate section/table from dentist results. |
 
-## 9. Dentist review protocol (Proposed)
+## 9. Dentist review protocol (dropped)
+
+Dentist review was cut from the plan on 2026-11-30 (DECISIONS P12). The protocol below is kept as a record of what was planned; none of it was carried out.
 
 ### 9.1 What is reviewed
 
@@ -516,7 +518,6 @@ The owner decided on 2026-11-30 not to write a paper (DECISIONS P2). [RESULTS.md
 | E3 | 12-27 to 2027-01-10 | Author 24 held-out plans / 96 cases (after prompts stabilize); Bedrock route in runner; judge pilot on dev; 10-minute rubric pilot with one dentist on dev items; finalize review form | Held-out `checked`; anchors revised from pilot | `dc-ai` Bedrock adapter smoke-tested (dev AWS account) |
 | E4 | 01-11 to 01-17 | Freeze: dataset v1.0, prompts, scorers, judge prompts, gates, weights, exact model ids; publish held-out commitment tag | Tags `clarityeval-heldout-v1` and `clarityeval-v1.0-freeze` pushed by 01-17 | App prompt versions frozen for eval |
 | E5 | 01-18 to 01-24 | Held-out runs, both routes; variance probe; judging; finalists picked; review packets exported | All runs complete with manifests | n/a |
-| E6 | 01-25 to 02-04 | Dentist review window (~60 min each); adjudication; calibration | ≥2 dentists returned; agreement computed | n/a |
 | E7 | 02-05 to 02-08 | Final selection per §15; release held-out cases + salts; `report`; DECISIONS entry | Defaults updated in app config | Demo runs final defaults |
 | E8 | 02-09 to 02-15 | README leaderboard table; results segment for the video; buffer | Submission-ready by 02-13; deadline 02-15 | Submission |
 
@@ -524,7 +525,6 @@ Fallbacks: if dentists cannot review by 02-04, publish LLM-judge results labelle
 
 ## 20. Open questions for the owner
 
-1. Dentist count and availability window (late January assumed); any compensation or credit (acknowledgement vs co-authorship)?
 2. Which healthcare-specialized LLMs to use as judges, and on which route?
 3. Evaluation budget cap (`budget_usd_max`) for screening and for final runs, per route.
 4. Tier-1 languages: are es, zh-Hans, vi right for the target practices? Is any dentist or volunteer fluent in one?

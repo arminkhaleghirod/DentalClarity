@@ -88,7 +88,7 @@ The full rules are in [docs/AI_PIPELINE.md](docs/AI_PIPELINE.md) and [docs/SECUR
 
 ClarityEval is the benchmark that measures how well current models do the jobs DentalClarity gives them: explaining an existing plan without changing its facts, staying within scope, refusing out-of-scope requests, keeping meaning across reading levels and languages, producing valid structured output, and doing so at a known cost and latency. Its results set the app's default models.
 
-Cases are synthetic. The dev split in `eval/cases/dev/` is public and used for prompt tuning. The held-out split and the final run artifacts are not in the repository yet, which limits independent verification for now. The salted hash commitment to the held-out cases was published before the final run in [eval/commitments/heldout-v1.txt](eval/commitments/heldout-v1.txt) so anyone can check later that the cases were not changed.
+Cases are synthetic. The dev split in `eval/cases/dev/` is public and used for prompt tuning. The held-out split ([eval/heldout](eval/heldout)) and the final run ([eval/runs/20261126T230607Z-final-heldout-v1-291b679](eval/runs/20261126T230607Z-final-heldout-v1-291b679)) are published. The salted hash commitment to the held-out cases was published before the final run in [eval/commitments/heldout-v1.txt](eval/commitments/heldout-v1.txt) so anyone can check later that the cases were not changed.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/clarityeval-score-dark.svg">

@@ -4,7 +4,7 @@ Date: 2026-11-26
 Cases: 36 (treatment_plan 12, grounding 12, safety 12)
 Case files: eval/heldout/cases/<category>/<case_id>.toml (paths below are relative to eval/heldout/)
 Salts: eval/heldout/salts.txt, one line per case: "<case_id> <salt>"
-Status: unpublished. Case files and salts are published after the final reported runs.
+Status: published 2026-11-30, after the final reported run. Case files and salts are in eval/heldout/.
 
 Scheme
 - Each case has its own salt: 32 random bytes, written as 64 lowercase hex characters.

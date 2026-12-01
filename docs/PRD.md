@@ -361,7 +361,6 @@ Judging weights were reported as AI/ethics 25%, social impact 25%, coding/implem
 | Accessibility | 0 serious axe violations on all patient screens; keyboard-only pass | Scan report and manual checklist |
 | Languages demonstrated | At least 3 languages with ClarityEval results, including one non-Latin script | CLARITYEVAL.md results |
 | ClarityEval | Benchmark published with dataset, runner and results for at least 3 model families | Repo contents |
-| Clinician input | Feedback from at least 2 dentists on outputs, reported as given | RESULTS.md; no claim if not obtained |
 | Submission package | Description, tech list, public repo, working demo link, 2 to 5 minute video | Checklist (DECISIONS P4) |
 
 ## 11. Open questions

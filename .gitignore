@@ -16,9 +16,9 @@ secrets/
 *.db-shm
 *.db-wal
 
-# ClarityEval held-out split stays out of git until final runs (see docs/CLARITYEVAL.md)
-/eval/heldout/
-/eval/runs/
+# ClarityEval run directories stay out of git, except the published final run (DECISIONS P13)
+/eval/runs/*
+!/eval/runs/20261126T230607Z-final-heldout-v1-291b679/
 
 # Local working files
 /.local/

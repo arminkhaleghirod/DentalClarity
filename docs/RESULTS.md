@@ -1,6 +1,6 @@
 # ClarityEval results: final held-out run
 
-This page summarizes the final run on the ClarityEval held-out split. The full report, with every table, interval and presentation, is `eval/runs/20261126T230607Z-final-heldout-v1-291b679/report.md`. Method and metric definitions are in [CLARITYEVAL.md](CLARITYEVAL.md).
+This page summarizes the final run on the ClarityEval held-out split. The full report, with every table, interval and presentation, is [eval/runs/20261126T230607Z-final-heldout-v1-291b679/report.md](../eval/runs/20261126T230607Z-final-heldout-v1-291b679/report.md). Method and metric definitions are in [CLARITYEVAL.md](CLARITYEVAL.md).
 
 ## What was run
 
@@ -61,7 +61,6 @@ The judge flagged at least one critical problem in 2.8 to 13.9 pipeline presenta
 - **Judge family.** The judge is Claude Opus 5.5, which shares a model family with three of the evaluated systems.
 - **Claude route.** The Claude systems ran through the Claude Code CLI on a subscription. The CLI adds about 900 tokens of client context to every call, which cannot be turned off, and reports list-price estimates rather than charges.
 - **Cost basis.** Batch and flex models were billed at their discounted rate, live models at the live rate. Costs are comparable within a route, not across routes.
-- **Not yet independently verifiable.** The held-out cases, their salts and the complete run artifacts are not published yet. Until they are, nobody outside the project can recompute the commitment, re-score the run or inspect individual presentations, and these figures rest on this page and the report.
 - **Score defined after the run.** The ClarityEval score in the README chart (DECISIONS E22) was defined after the final run, to give one summary number per system. It was not a pre-registered endpoint. The per-measure results above, with their intervals, are the primary results.
 - **Latency.** Latency is reported only for models on the live route (Tencent hy4 Flash, MiniMax m3.1 Flash, MiMo v2.6 Flash, Ripple 65b). For batch, flex and subscription models, time spent in a queue would swamp the model's own time.
 
@@ -76,7 +75,7 @@ The final report has no infrastructure failures. Getting there took one rerun pa
 
 ## Verifying the run
 
-The held-out cases, their salts and the run directory are not in the repository yet. Once they are published, `eval/commitments/heldout-v1.txt` lists the steps to recompute every per-case hash and the root with only a shell and `sha256sum`. To re-score the stored run offline:
+The held-out cases and salts are in [eval/heldout](../eval/heldout), and the run directory, with every response and judge verdict, is [eval/runs/20261126T230607Z-final-heldout-v1-291b679](../eval/runs/20261126T230607Z-final-heldout-v1-291b679). [eval/commitments/heldout-v1.txt](../eval/commitments/heldout-v1.txt) lists the steps to recompute every per-case hash and the root with only a shell and `sha256sum`; run from `eval/heldout`, they reproduce the published root. To re-score the stored run offline:
 
 ```sh
 cargo run -p clarityeval -- report eval/runs/20261126T230607Z-final-heldout-v1-291b679

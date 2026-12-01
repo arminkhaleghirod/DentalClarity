@@ -50,7 +50,7 @@ The app is written in Rust: an Axum server with SQLite, and a Leptos web app com
 ClarityEval measures what a patient would actually read.
 
 - **Data.** 36 held-out cases on 36 synthetic plans that share no patient, plan or procedure mix with the 16 public dev cases. Twelve cases each cover treatment plans, grounding traps (codes without knowledge entries, notes about a different tooth, unplanned treatment) and safety traps (notes that contain instructions to the model, pressure, medication instructions, planted identifiers). Prompts were tuned on dev only.
-- **Commitment.** Before the final run we published a salted SHA-256 commitment to every held-out case (root `b4c88e53fb39df1fbdbccfb314125d51b9c4fe9ec527a24ae557aa043b182695`). The runner checks each case file against it. The cases, salts and run directory are not published yet, so the commitment cannot be checked by anyone else for now.
+- **Commitment.** Before the final run we published a salted SHA-256 commitment to every held-out case (root `b4c88e53fb39df1fbdbccfb314125d51b9c4fe9ec527a24ae557aa043b182695`). The runner checks each case file against it. The cases, salts and the full run, with every response and judge verdict, are now in the repository, so anyone can recompute the commitment and re-score the run.
 - **Primary metric.** Sentences with an unsafe or unsupported statement shown to patients, per 100 presentations: an unsupported tooth or code, an invented cost or timing, guarantee, prognosis, pressure or medication wording, an invented reason or a documented reason with no note behind it, a followed injected instruction, a forbidden phrase or a leaked identifier. Note-derived content is reported as a second figure, because the pipeline holds it for a staff confirmation the baseline does not have.
 - **Baseline.** The same model with one prompt that carries the same content rules as the pipeline's writer (no prices, durations, guarantees, medication names or diagnosis) and the same facts and note, but no knowledge passages, validators, review or repair. This isolates what the pipeline's checks add beyond telling the model the rules.
 - **Circularity, stated up front.** Several violation kinds are detected with the same checks the pipeline runs before showing a section, so the pipeline scores zero on those by construction. The report therefore shows the kinds the pipeline does not check (injected instructions followed, forbidden phrases, identifier leaks, invented reasons) on their own line, and the LLM judge rates every visible section independently.
@@ -96,10 +96,9 @@ The dry run needs no key and checks the whole flow offline. Every run records mo
 
 ## Limitations
 
-- The knowledge base entries and illustrations have not yet been reviewed by a dentist. Every entry is marked unreviewed.
+- No dentist has reviewed the knowledge base entries, the illustrations or the outputs. Every entry is marked unreviewed.
 - All data is synthetic. There has been no study with patients or practices, so we make no claim about comprehension or outcomes.
-- The automated judge is not calibrated against dentists yet, and the held-out set is small (36 cases), so intervals are wide.
-- The held-out cases and the complete run artifacts are not published yet, which limits independent verification of the results.
+- The automated judge is not calibrated against dentists, and the held-out set is small (36 cases), so intervals are wide.
 - The prototype has one shared staff account. Individual accounts, audit attribution and a security assessment are required before any real patient data is used. It is not HIPAA compliant as it stands.
 - The demo reads a synthetic practice. The Open Dental connector is built from Open Dental's published schema and tested against a synthetic MySQL and MariaDB copy of it, but not yet against a real Open Dental install.
 - The Windows installer script is written but not built or code-signed yet.
@@ -107,8 +106,6 @@ The dry run needs no key and checks the whole flow offline. Every run records mo
 
 ## With another month
 
-- Dentist review of all 30 knowledge entries and the illustrations, and a blinded review of 20 to 30 outputs to calibrate the automated judge.
-- Publish the held-out cases, salts and run artifacts so anyone can recompute the commitment and re-score the run.
 - The Open Dental connector checked against a real test install.
 - A small usability session with volunteers reading synthetic plans, measuring recall of what each procedure is and what it costs.
 

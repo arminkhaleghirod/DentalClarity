@@ -14,7 +14,7 @@ Milestones run from 2026-11-26 to the submission deadline on 2027-02-15. Dates a
 | M7 | Languages, reading levels, Ask a question | 2027-01-17 |
 | M8 | PDF booklet, plan sync and versions, analytics | 2027-01-26 |
 | M9 | Bedrock and Polly path, Windows service and installer, hardening | 2027-02-02 |
-| M10 | Public demo, final ClarityEval and dentist review, video, submission | 2027-02-14 |
+| M10 | Public demo, final ClarityEval, video, submission | 2027-02-14 |
 
 ## M0 Foundations (done)
 
@@ -76,7 +76,7 @@ Progress:
 - Done: 30 knowledge entries in `knowledge/entries/`, all `unreviewed`. The eight added in this milestone (DECISIONS E25) use the fallback illustration.
 - Done: logo upload in Settings (`PUT` and `DELETE /api/staff/settings/logo`, migration 0013), checked by content with SVG accepted only from an allowlist, and shown in the staff sidebar and the patient header (DECISIONS E26).
 - Done: the five-step setup wizard with a read-only connection check (`POST /api/setup/check`), brand colors and logo at setup, and the three acknowledgments (DECISIONS E27).
-- Open: editable Open Dental and AI provider settings, which wait for M9; drawings for the eight new categories; dentist review of every entry.
+- Open: editable Open Dental and AI provider settings, which wait for M9; drawings for the eight new categories. Dentist review of the entries is out of scope (DECISIONS P12).
 
 ## M4 Generation pipeline
 
@@ -182,7 +182,7 @@ Progress:
 
 Acceptance:
 - Public demo deployed with the $25 monthly budget cap and per-visitor limits, plus pre-generated cases.
-- Final ClarityEval runs on the held-out split, dentist review completed, results published with limitations.
+- Final ClarityEval runs on the held-out split, with the cases, salts and run artifacts published and the results reported with limitations.
 - 2 to 5 minute video, Devpost entry.
 
 ## Engineering conventions
