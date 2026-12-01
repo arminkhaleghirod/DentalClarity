@@ -76,6 +76,33 @@ The patient screens carry the practice's name and colors, not the DentalClarity 
 - Procedures, teeth, phases and costs come from the practice's records. They are passed to the model as locked facts and the model never writes them.
 - Every generated sentence cites a plan fact, a knowledge base passage or the linked clinical note, and the citation is checked.
 - 17 deterministic validators run on every section. Any blocking issue sends the section to repair, and a section that still fails is held.
+
+<details>
+<summary>The 17 validators</summary>
+
+| # | Checks that |
+|---|---|
+| V1 | The reply parses into the strict schema, within length and count limits |
+| V2 | The section is about the procedure or phases it was asked for |
+| V3 | Every cited fact, note or knowledge passage exists |
+| V4 | Reasons follow the citation rules: a documented reason cites the note, a general one cites none |
+| V5 | No tooth is changed or invented |
+| V6 | No procedure code or category is changed |
+| V7 | No dates, weekdays, visit counts or durations are invented |
+| V8 | No prices appear in model text (costs come from the plan) |
+| V9 | Each sentence block holds one sentence |
+| V10 | Nothing reads as a diagnosis |
+| V11 | Nothing promises an outcome |
+| V12 | Nothing predicts this patient's prognosis |
+| V13 | Nothing pressures the patient or creates urgency |
+| V14 | No medication names, doses or instructions |
+| V15 | No links, HTML or Markdown |
+| V16 | Only the allowed placeholders, well formed |
+| V17 | Sentence length and grade level fit the chosen reading level |
+
+Translations add V18 to V20 (reading level in other languages, script check, sentence parity with the English). Patterns and severities are in [docs/AI_PIPELINE.md](docs/AI_PIPELINE.md#deterministic-validators).
+
+</details>
 - A separate review call checks faithfulness, scope, balance, certainty and clarity. A reviewer pass can never override a deterministic failure, and it is never presented as clinician approval.
 - Explanations taken from the clinical note are held until staff confirm them. Until then the patient sees the knowledge base's general wording.
 - Held or failed sections are never shown to the patient. Their place shows a neutral note instead. Staff can release a held section only when its text, including their own edits, passes every deterministic check.
@@ -95,7 +122,9 @@ Cases are synthetic. The dev split in `eval/cases/dev/` is public and used for p
   <img src="docs/clarityeval-score-light.svg" alt="ClarityEval score out of 100 for 13 models, each run with the DentalClarity pipeline and with a single prompt. Every DentalClarity system scores between 85 and 94; the single-prompt baselines score between 54 and 92." width="100%">
 </picture>
 
-The ClarityEval score combines four measures from the final held-out run; [DECISIONS.md](docs/DECISIONS.md) E22 defines it. Full results, with intervals for each measure, are in [docs/RESULTS.md](docs/RESULTS.md).
+The ClarityEval score combines four measures from the final held-out run; [DECISIONS.md](docs/DECISIONS.md) E22 defines it.
+
+**Which mode the results cover.** The pipeline code is the same in both modes; only the model provider changes. The demo's default, DeepSeek v4.1 Flash, is measured directly. The clinical default, Claude Haiku 5.5, is in the same run, but it was called through the Claude Code CLI rather than Bedrock. A live Bedrock and Polly smoke test confirmed the clinical call path, using Claude Haiku 4.5 because the test account has no Bedrock quota for Haiku 5.5 yet. In every pipeline system, the writer model also ran the review pass. Full results, with intervals for each measure, are in [docs/RESULTS.md](docs/RESULTS.md).
 
 The method is described in [docs/CLARITYEVAL.md](docs/CLARITYEVAL.md).
 
@@ -265,8 +294,10 @@ Before any practice uses it with real patient records, every gap in the [clinica
 
 Models, used in demo mode through [OpenRouter](https://openrouter.ai):
 
-- `deepseek/deepseek-v4.1-flash-1017` writes and reviews the text. ClarityEval may replace it, and a reviewer from a different model family is preferred.
+- `deepseek/deepseek-v4.1-flash-1017` writes the text and also runs the review pass. A reviewer from a different model family has not been measured yet.
 - `heygen/heygen-voice-1-turbo` produces the narration.
+
+In clinical mode, Claude Haiku 5.5 on Amazon Bedrock (`us.anthropic.claude-haiku-5-5`) writes and reviews the text, and Amazon Polly (neural, voice Joanna for English) narrates it.
 
 The server is built on [Axum](https://github.com/tokio-rs/axum), [Tokio](https://tokio.rs), [SQLx](https://github.com/launchbadge/sqlx) with SQLite, [reqwest](https://github.com/seanmonstar/reqwest), [Serde](https://serde.rs), [tracing](https://github.com/tokio-rs/tracing), [rust-embed](https://github.com/pyrossh/rust-embed) and [Argon2](https://github.com/RustCrypto/password-hashes). The web app uses [Leptos](https://leptos.dev) and [gloo](https://github.com/rustwasm/gloo), built with [Trunk](https://trunkrs.dev). The full dependency list with versions is in [Cargo.lock](Cargo.lock).
 

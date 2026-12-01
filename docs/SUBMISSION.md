@@ -94,6 +94,18 @@ The dry run needs no key and checks the whole flow offline. Every run records mo
 - A patient could get a poor translation and not know it. Translations come only from the approved English, one sentence per source sentence, and go through the same deterministic checks and a translation review before display. A section that fails stays in English.
 - A patient could ask something urgent or clinical. Urgent wording triggers a fixed message to contact the practice, clinical questions are declined with a question to take to the dental team, and the drawer says it is not for emergencies.
 
+## Accessibility
+
+On 2026-11-30 we audited every staff screen and all five patient screens in the browser: accessible names, form labels, heading structure, text contrast against WCAG AA, and font sizes. It found three text contrast failures in the staff app (the selected sidebar link, the practice mark and an "auto" label in the editor), which are now fixed, and no missing names or labels.
+
+- Every patient screen has a skip link, a labelled section navigation and a page language.
+- Every block of text can be read aloud, with the transcript on screen and the current sentence highlighted.
+- Each planned tooth in the chart is a button with a full description, such as "Tooth 2, upper right, 1 planned procedure: Surgical tooth removal".
+- Three reading levels and ten languages are available from the patient header.
+- Animations stop when the device asks for reduced motion, and keyboard focus is always visible.
+
+Gaps: tooth numbers inside the chart are drawn at 8.5 to 10 px (the planned teeth are fully described in their labels), there is no text-size control in the app beyond browser zoom, and no one has tested it with a screen reader or run an automated checker such as axe.
+
 ## Limitations
 
 - No dentist has reviewed the knowledge base entries, the illustrations or the outputs. Every entry is marked unreviewed.

@@ -116,7 +116,8 @@ a {
 }
 
 .nav-link[aria-current="page"] {
-  background: var(--color-primary);
+  /* Same blue as .button.primary: white text needs 4.5:1, which #2a7dd1 misses. */
+  background: #1f72c4;
   color: #ffffff;
   font-weight: 600;
 }
@@ -1551,7 +1552,7 @@ a.button {
 
 .rail-mark.auto {
   font-size: var(--text-xs);
-  color: var(--color-text-faint);
+  color: var(--color-text-subtle);
 }
 
 .rail-item[aria-current="true"] .rail-mark.ready,
@@ -1609,7 +1610,7 @@ a.button {
 }
 
 .locked-cell dt {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--color-text-subtle);
 }
 
@@ -1692,7 +1693,7 @@ a.button {
   flex: none;
   padding: 3px 8px;
   border-radius: var(--radius-pill);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -2583,7 +2584,7 @@ a.button {
   height: 28px;
   flex: none;
   border-radius: var(--radius-md);
-  background: var(--color-primary);
+  background: #1f72c4;
   color: #ffffff;
   display: flex;
   align-items: center;
