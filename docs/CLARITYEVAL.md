@@ -269,7 +269,7 @@ Normalization for aggregation: `(score - 1) / 4`, giving 0 to 1.
 
 ## 9. Dentist review protocol (dropped)
 
-Dentist review was cut from the plan on 2026-11-30 (DECISIONS P12). The protocol below is kept as a record of what was planned; none of it was carried out.
+The multi-dentist review of outputs was dropped on 2026-11-30 (DECISIONS P12). One dentist read through and approved the knowledge base and illustrations, but no dentist rated outputs, so the protocol below was not carried out and the judge is not calibrated.
 
 ### 9.1 What is reviewed
 

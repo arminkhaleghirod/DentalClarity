@@ -1,8 +1,8 @@
 id = "veneer"
 version = 1
 title = "Veneer"
-review_status = "unreviewed"
-reviewed_by = ""
+review_status = "dentist_reviewed"
+reviewed_by = "R1"
 updated = "2026-11-28"
 
 [[sources]]

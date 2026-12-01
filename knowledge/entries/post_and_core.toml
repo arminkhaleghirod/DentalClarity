@@ -1,8 +1,8 @@
 id = "post_and_core"
 version = 1
 title = "Post and build-up"
-review_status = "unreviewed"
-reviewed_by = ""
+review_status = "dentist_reviewed"
+reviewed_by = "R1"
 updated = "2026-11-26"
 
 [[sources]]

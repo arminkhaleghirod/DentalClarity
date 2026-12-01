@@ -282,7 +282,7 @@ Before any practice uses it with real patient records, every gap in the [clinica
 | G6 | AWS credential handling | Least-privilege IAM, and rotation or short-lived credentials |
 | G7 | TLS on all clients | A trusted certificate on every workstation and tablet, with no click-through warnings |
 | G8 | Audit log integrity | Append-only or hash-chained audit events, with retention set by the practice |
-| G9 | Clinical content review | Every knowledge base entry and illustration reviewed by a dentist; all are unreviewed now |
+| G9 | Clinical content review | A practice's own clinician should review the content. One dentist (R1, the author's mother) read through and approved all 30 entries and the illustrations on 2026-11-30; generated output has had no clinician review |
 | G10 | Open Dental semantics | Verification against the deployed Open Dental version, including how notes link to procedures |
 | G11 | Note handling | Staff confirmation of every note-derived block, and clinician review of note-derived output |
 | G12 | Retention | Retention periods approved by the practice and configured |

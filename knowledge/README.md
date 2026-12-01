@@ -51,3 +51,4 @@ Every entry has exactly one passage for each topic:
 - No guarantees, pressure or fear. Use "often", "usually" and "many people".
 - Cite only pages you have opened and that support the passage. Prefer professional associations, government health sites and academic medical centers.
 - New entries start as `unreviewed`. Only a dentist's review changes that, and the reviewer is recorded by code.
+- Reviewers: R1 is Dr. Ghazal Farhang, DDS (licensed in California), who is the project author's mother. She read through all 30 entries on 2026-11-30 and approved them (DECISIONS P12). An entry added or changed later starts as `unreviewed` again.

@@ -42,7 +42,7 @@ Screen: the ClarityEval report table from docs/RESULTS.md.
 
 Screen: README, the clinical use section, then the logo.
 
-"DentalClarity is a prototype. The knowledge base still needs dentist review, and it isn't ready for real patient data. The code, the benchmark and the live demo are all open. Thanks for watching."
+"DentalClarity is a prototype. One dentist has read through the knowledge base, but it isn't ready for real patient data. The code, the benchmark and the live demo are all open. Thanks for watching."
 
 ## Recording notes
 

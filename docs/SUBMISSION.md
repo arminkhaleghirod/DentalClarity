@@ -108,7 +108,7 @@ Gaps: tooth numbers inside the chart are drawn at 8.5 to 10 px (the planned teet
 
 ## Limitations
 
-- No dentist has reviewed the knowledge base entries, the illustrations or the outputs. Every entry is marked unreviewed.
+- Clinician review is light. Dr. Ghazal Farhang, DDS (licensed in California), who is the author's mother, read through all 30 knowledge entries and approved them and the illustrations. That was one reviewer and a read-through, not a formal audit, and no clinician has reviewed generated presentations.
 - All data is synthetic. There has been no study with patients or practices, so we make no claim about comprehension or outcomes.
 - The automated judge is not calibrated against dentists, and the held-out set is small (36 cases), so intervals are wide.
 - The prototype has one shared staff account. Individual accounts, audit attribution and a security assessment are required before any real patient data is used. It is not HIPAA compliant as it stands.
