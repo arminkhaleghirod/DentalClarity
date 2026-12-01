@@ -1,5 +1,6 @@
 # Build output. The image builds the web app and server itself.
 target/
+**/target/
 crates/dc-web/dist/
 
 # Secrets and local configuration
@@ -20,8 +21,9 @@ data/
 eval/runs/
 eval/heldout/
 
-# Repository and editor files
+# Repository and editor files, including agent worktrees under .claude/
 .git/
+.claude/
 .github/
 .vscode/
 .idea/
