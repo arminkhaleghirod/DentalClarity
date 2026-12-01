@@ -61,6 +61,8 @@ The judge flagged at least one critical problem in 2.8 to 13.9 pipeline presenta
 - **Judge family.** The judge is Claude Opus 5.5, which shares a model family with three of the evaluated systems.
 - **Claude route.** The Claude systems ran through the Claude Code CLI on a subscription. The CLI adds about 900 tokens of client context to every call, which cannot be turned off, and reports list-price estimates rather than charges.
 - **Cost basis.** Batch and flex models were billed at their discounted rate, live models at the live rate. Costs are comparable within a route, not across routes.
+- **Not yet independently verifiable.** The held-out cases, their salts and the complete run artifacts are not published yet. Until they are, nobody outside the project can recompute the commitment, re-score the run or inspect individual presentations, and these figures rest on this page and the report.
+- **Score defined after the run.** The ClarityEval score in the README chart (DECISIONS E22) was defined after the final run, to give one summary number per system. It was not a pre-registered endpoint. The per-measure results above, with their intervals, are the primary results.
 - **Latency.** Latency is reported only for models on the live route (Tencent hy4 Flash, MiniMax m3.1 Flash, MiMo v2.6 Flash, Ripple 65b). For batch, flex and subscription models, time spent in a queue would swamp the model's own time.
 
 ## Reruns and infrastructure failures

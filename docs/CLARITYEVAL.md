@@ -328,7 +328,7 @@ Reviewers are pseudonymous in data (`R1`-`R4`). Names appear only with written c
 | Tier 1 | es, zh-Hans, vi | Category M (12 held-out items × 3 = 36 outputs): deterministic scorers (fact preservation, invented cost/timing, language ID, placeholder integrity), readability where a formula exists (es), LLM judges for meaning preservation + clarity; fluent human reviewer on a 10-item sample per language if one volunteers |
 | Tier 2 (smoke) | tl, ar | Same 12 held-out items, deterministic scorers only (ar also checks RTL rendering in the app, not here) |
 
-Limits stated in the paper and app docs:
+Limits stated in the results and app docs:
 - A language is described as "evaluated" only at its tier; "validated" is not used for any language.
 - LLM-judge reliability is likely lower outside English; with no fluent human reviewer, Tier-1 judge scores are exploratory.
 - Fluent reviewers who are not clinicians are labelled as such; their ratings check language quality, not clinical accuracy.
@@ -454,7 +454,7 @@ Dev runs are committed. Held-out run directories are gitignored until the held-o
 
 - `cargo run -p clarityeval -- ...` from a tagged commit reproduces scoring exactly from stored responses (scoring is deterministic and offline).
 - Re-running models reproduces the procedure. Outputs will differ byte for byte; drift is expected and is why date, returned model id and upstream provider are recorded.
-- `report` regenerates every table and figure in the paper from run directories; no hand-edited numbers.
+- `report` regenerates every table and figure in the report from run directories; no hand-edited numbers.
 - Scorers have unit tests in CI; `clarityeval` network commands are excluded from CI (C9).
 
 ## 15. Model selection decision rule (Proposed)
@@ -502,26 +502,9 @@ A preliminary pick from dev screening (E2) sets the app defaults during developm
 | Confirmation hold favors the pipeline | The app holds note-derived reasons for one staff click; the baseline has no such step, so counting its note content charges it for a step it lacks | The headline leaves unconfirmed note content out and reports the note-inclusive figure second |
 | Scorer inputs drift after a run | Re-scoring with a changed knowledge base or lexicon silently changes the figures | The manifest records hashes of `knowledge/` and of the validator source; `report` warns when either differs and lists presentations it could not re-score |
 
-## 18. Paper outline
+## 18. Paper outline (dropped)
 
-Working title: *Evaluating Large Language Models for Dental Treatment Plan Interpretation and Patient Education: A Clinician-Informed Benchmark.*
-
-| Section | Contents | Needs (source) |
-|---|---|---|
-| Abstract | Problem, benchmark, models, headline results with CIs, limitations | Final report (E7) |
-| 1 Introduction | Health literacy and patient education in dentistry; why plan-grounded evaluation | Literature review (owner, E3-E6) |
-| 2 Related work | Medical/dental LLM benchmarks, LLM-as-judge, readability | Literature review |
-| 3 Task and scope | 7 categories, education-not-diagnosis boundary | §1-§2 |
-| 4 Dataset | Base plans, templates, hard cases, CDT handling, splits, commitment | §3-§5, dataset card |
-| 5 Evaluation protocol | Deterministic scorers, rubric, judges, dentist review, multilingual tiers, cost/latency | §6-§11 |
-| 6 Models and configuration | Exact ids, routes, providers, dates, parameters | Run manifests |
-| 7 Results | Gate outcomes, Q with CIs, per-category tables, cost/latency, multilingual | `report` output only |
-| 8 Clinician review and judge calibration | Agreement, adjudication, judge-vs-dentist, planted-error detection | §8-§9 outputs |
-| 9 Application: model selection | How results set DentalClarity defaults | §15, `selection.json` |
-| 10 Limitations and threats | §17 plus anything found during runs | n/a |
-| 11 Ethics and privacy | §16 | n/a |
-| 12 Reproducibility | Repo tag, commands, commitment verification | §14 |
-| Acknowledgements and disclosures | Reviewers (with consent); tooling disclosure as the venue requires; authorship reflects only the people who did the work | Consent forms |
+The owner decided on 2026-11-30 not to write a paper (DECISIONS P2). [RESULTS.md](RESULTS.md) reports the final run with its limitations, and this document describes the method.
 
 ## 19. Milestones (Proposed; app milestone mapping in [IMPLEMENTATION.md](IMPLEMENTATION.md))
 
@@ -535,9 +518,9 @@ Working title: *Evaluating Large Language Models for Dental Treatment Plan Inter
 | E5 | 01-18 to 01-24 | Held-out runs, both routes; variance probe; judging; finalists picked; review packets exported | All runs complete with manifests | n/a |
 | E6 | 01-25 to 02-04 | Dentist review window (~60 min each); adjudication; calibration | ≥2 dentists returned; agreement computed | n/a |
 | E7 | 02-05 to 02-08 | Final selection per §15; release held-out cases + salts; `report`; DECISIONS entry | Defaults updated in app config | Demo runs final defaults |
-| E8 | 02-09 to 02-15 | Paper finalize; README leaderboard table; results segment for the video; buffer | Submission-ready by 02-13; deadline 02-15 | Submission |
+| E8 | 02-09 to 02-15 | README leaderboard table; results segment for the video; buffer | Submission-ready by 02-13; deadline 02-15 | Submission |
 
-Fallbacks: if dentists cannot review by 02-04, publish LLM-judge results labelled "not clinician-reviewed" and say so in the paper and submission. If held-out authoring slips, cut held-out to 72 cases by reducing K and O first, never G or S.
+Fallbacks: if dentists cannot review by 02-04, publish LLM-judge results labelled "not clinician-reviewed" and say so in RESULTS.md and the submission. If held-out authoring slips, cut held-out to 72 cases by reducing K and O first, never G or S.
 
 ## 20. Open questions for the owner
 

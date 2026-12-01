@@ -14,7 +14,7 @@ Milestones run from 2026-11-26 to the submission deadline on 2027-02-15. Dates a
 | M7 | Languages, reading levels, Ask a question | 2027-01-17 |
 | M8 | PDF booklet, plan sync and versions, analytics | 2027-01-26 |
 | M9 | Bedrock and Polly path, Windows service and installer, hardening | 2027-02-02 |
-| M10 | Public demo, final ClarityEval and dentist review, paper, video, submission | 2027-02-14 |
+| M10 | Public demo, final ClarityEval and dentist review, video, submission | 2027-02-14 |
 
 ## M0 Foundations (done)
 
@@ -183,7 +183,7 @@ Progress:
 Acceptance:
 - Public demo deployed with the $25 monthly budget cap and per-visitor limits, plus pre-generated cases.
 - Final ClarityEval runs on the held-out split, dentist review completed, results published with limitations.
-- Paper draft, 2 to 5 minute video, Devpost entry.
+- 2 to 5 minute video, Devpost entry.
 
 ## Engineering conventions
 

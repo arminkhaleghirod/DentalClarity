@@ -509,7 +509,7 @@ Implemented in M4:
 | Runs | each plan 4 times (20 runs) over at least 2 days |
 | Target | p50 under 90 s; p90 reported next to it (goal under 120 s) |
 | Reported | p50, p90, max, per-stage call counts and latencies from `ai_calls`, repair rate, cost per run |
-| Claim rule | the README, video and paper do not claim the target until it is measured this way. Time to first playable narration clip is reported separately |
+| Claim rule | the README and video do not claim the target until it is measured this way. Time to first playable narration clip is reported separately |
 
 ### Running the benchmark
 
