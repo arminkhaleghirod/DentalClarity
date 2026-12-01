@@ -19,6 +19,35 @@ fn js_fn(target: &JsValue, name: &str) -> Option<js_sys::Function> {
 }
 
 /// Whether the user asked the system for less motion.
+/// Keeps skipped view transitions out of the console. The router's route
+/// transitions (`<Routes transition=true>`) do not catch the `ready`
+/// promise, so when a new transition starts before the last one finishes the
+/// browser reports an unhandled `AbortError`. That skip is expected; any
+/// other rejection is left alone. Call once at startup.
+pub fn silence_skipped_transitions() {
+    let window: JsValue = leptos::prelude::window().into();
+    let Some(add) = js_fn(&window, "addEventListener") else {
+        return;
+    };
+    let handler = Closure::<dyn FnMut(JsValue)>::new(|event: JsValue| {
+        let Some(reason) = js_get(&event, "reason") else {
+            return;
+        };
+        let text = |name: &str| js_get(&reason, name).and_then(|v| v.as_string());
+        let skipped = text("name").as_deref() == Some("AbortError")
+            && text("message").is_some_and(|m| m.contains("Transition was skipped"));
+        if skipped && let Some(prevent) = js_fn(&event, "preventDefault") {
+            let _ = prevent.call0(&event);
+        }
+    });
+    let _ = add.call2(
+        &window,
+        &JsValue::from_str("unhandledrejection"),
+        handler.as_ref(),
+    );
+    handler.forget();
+}
+
 pub fn prefers_reduced_motion() -> bool {
     let win: JsValue = window().into();
     js_fn(&win, "matchMedia")

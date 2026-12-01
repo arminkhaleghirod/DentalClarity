@@ -32,6 +32,7 @@ use session::SessionContext;
 
 fn main() {
     console_error_panic_hook::set_once();
+    motion::silence_skipped_transitions();
     // `/present` is the patient tree: no staff session, shell or router.
     if present::is_present_path() {
         leptos::mount::mount_to_body(present::PresentApp);
