@@ -28,6 +28,7 @@ What a visitor creates and changes stays in that browser's local storage. "Start
 - `src/replay/visit.rs` holds what the visitor did and applies it to the recordings. Its tests read every committed recording.
 - `src/site.rs` has the sub-path the site is served under, set at build time.
 - `crates/dc-web/demo/` holds the recordings: `practice.json`, and for each patient `run.json`, one file per language and level, the booklets, and `audio/`. Files load when a screen needs them.
+- Progress is what the server reported during each run. The recording of Daniel Okafor, Leo Tran and Priya Shah was interrupted, so their step times come from the server's log of model calls instead; the text and total times are unaffected.
 
 ## Build
 
