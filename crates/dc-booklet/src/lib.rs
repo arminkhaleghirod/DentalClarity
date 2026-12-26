@@ -255,7 +255,7 @@ impl Booklet {
                         PatientSectionKind::NextSteps => "next_steps",
                     },
                 );
-                let procedure = entry.key.strip_prefix("procedure:").and_then(&fact);
+                let procedure = entry.key.strip_prefix("procedure:").and_then(fact);
                 let location = procedure
                     .map(|p| location(&p.tooth, &p.surfaces))
                     .filter(|l| !l.is_empty());
