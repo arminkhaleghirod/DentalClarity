@@ -268,7 +268,7 @@ pub fn paired_difference(a: &[Obs], b: &[Obs], resamples: usize, seed: u64) -> E
             bn += y.0;
             bd += y.1;
         }
-        (ad > 0.0 && bd > 0.0).then(|| an / ad - bn / bd)
+        (ad > 0.0 && bd > 0.0).then_some(an / ad - bn / bd)
     };
     let value = diff(&mut shared.iter().copied());
     let mut rng = Rng::new(seed);
