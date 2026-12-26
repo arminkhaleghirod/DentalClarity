@@ -1,4 +1,4 @@
-# Fly.io configuration for the DentalClarity public demo.
+# Fly.io configuration for DentalClarity in demo mode.
 # See deploy/README.md. Run fly commands from the repository root with
 # `--config deploy/fly.toml` so the whole repository is the build context.
 

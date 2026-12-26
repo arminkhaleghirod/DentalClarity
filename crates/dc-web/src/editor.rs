@@ -62,7 +62,7 @@ pub fn PresentationPage() -> impl IntoView {
     view! {
         <div id="main-content" class="subpage" tabindex="-1">
             <Suspense fallback=|| view! {
-                <header class="subbar"><BackLink href="/presentations".into() label="Back to presentations" /></header>
+                <header class="subbar"><BackLink href=crate::site::path("/presentations") label="Back to presentations" /></header>
                 <div class="editor-grid editor-skeleton">
                     <div class="section-rail"></div>
                     <div class="editor-canvas"><SkeletonCard label="Loading presentation" lines=5 /></div>
@@ -87,7 +87,7 @@ pub fn PresentationPage() -> impl IntoView {
                         view! { <EditorBar data /> <Editor data /> }.into_any()
                     }
                     Err(failure) => view! {
-                        <header class="subbar"><BackLink href="/presentations".into() label="Back to presentations" /></header>
+                        <header class="subbar"><BackLink href=crate::site::path("/presentations") label="Back to presentations" /></header>
                         <div class="subpage-body">
                             <div class="notice error" role="alert">{failure.message}</div>
                         </div>
@@ -157,8 +157,6 @@ fn EditorBar(data: RwSignal<PresentationView>) -> impl IntoView {
     let busy = RwSignal::new(false);
     let error = RwSignal::new(None::<String>);
     let history_open = RwSignal::new(false);
-    let booklet =
-        data.with_untracked(|p| api::booklet_href(&p.id, p.read_only.then_some(p.version)));
     let history_id = StoredValue::new(data.with_untracked(|p| p.id.clone()));
     let ready = move || data.with(can_present);
     let present = move |_| {
@@ -200,7 +198,15 @@ fn EditorBar(data: RwSignal<PresentationView>) -> impl IntoView {
                     on:click=move |_| history_open.update(|open| *open = !*open)>"History"</button>
                 <button type="button" class="button text" aria-disabled="true"
                     title="Writing the whole presentation again arrives in a later update">"Regenerate"</button>
-                <a class="button" href=booklet download>"Export booklet"</a>
+                {move || match data.with(api::editor_booklet) {
+                    Ok(href) => view! {
+                        <a class="button" href=href download>"Export booklet"</a>
+                    }.into_any(),
+                                        Err(reason) => view! {
+                        <button type="button" class="button" aria-disabled="true"
+                            on:click=move |_| error.set(Some(reason.to_owned()))>"Export booklet"</button>
+                    }.into_any(),
+                }}
                 <button type="button" class="button primary present-button"
                     aria-disabled=move || (!ready() || busy.get()).then_some("true")
                     aria-busy=move || busy.get().then_some("true")
@@ -1069,7 +1075,8 @@ fn section_pane(p: &PresentationView, section: &SectionView, ctx: EditCtx) -> An
 fn HeldActions(section: SectionView, ctx: EditCtx) -> impl IntoView {
     let key = section.key.clone();
     let heading = section.title.clone();
-    let can_regenerate = section.can_regenerate;
+    let has_knowledge = section.can_regenerate;
+    let can_regenerate = has_knowledge && !crate::site::RECORDED;
     let can_release = section.can_release;
     let blockers = (!can_release && section.visibility == SectionVisibility::NeedsReview)
         .then_some(section.release_blockers)
@@ -1206,7 +1213,10 @@ fn HeldActions(section: SectionView, ctx: EditCtx) -> impl IntoView {
                     </ul>
                 </div>
             })}
-            {(!can_regenerate).then(|| view! {
+            {(has_knowledge && !can_regenerate).then(|| view! {
+                <p class="held-hint">"In the full app this section can also be written again. That needs a model, so this demo leaves it out."</p>
+            })}
+            {(!has_knowledge).then(|| view! {
                 <p class="held-hint">"There's no reviewed content for this procedure yet, so it can't be written again."</p>
             })}
             {actions}

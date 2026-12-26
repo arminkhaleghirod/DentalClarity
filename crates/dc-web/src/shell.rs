@@ -84,6 +84,27 @@ pub fn StaffShell(children: Children) -> impl IntoView {
     }
 }
 
+/// The line above every screen of the static demo that says what it is.
+#[component]
+pub fn RecordedStrip() -> impl IntoView {
+    #[cfg(feature = "static-demo")]
+    let start_over = move |_| {
+        crate::replay::reset();
+        let _ = window().location().assign(&crate::site::path("/"));
+    };
+    #[cfg(not(feature = "static-demo"))]
+    let start_over = |_| {};
+    view! {
+        <aside class="recorded-strip" aria-label="About this demo">
+            <p>
+                <strong>"Recorded demo."</strong>
+                " AI text and audio were generated earlier and are replayed here."
+            </p>
+            <button type="button" on:click=start_over>"Start over"</button>
+        </aside>
+    }
+}
+
 #[component]
 fn NavLink(
     href: &'static str,
@@ -92,7 +113,7 @@ fn NavLink(
     #[prop(optional)] exact: bool,
 ) -> impl IntoView {
     view! {
-        <A href=href exact=exact attr:class="nav-link" attr:title=label>
+        <A href=crate::site::path(href) exact=exact attr:class="nav-link" attr:title=label>
             <Icon path=icon />
             <span class="nav-label">{label}</span>
         </A>

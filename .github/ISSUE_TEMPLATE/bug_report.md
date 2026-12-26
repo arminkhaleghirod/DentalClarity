@@ -18,7 +18,7 @@ A clear description of the problem.
 
 ## Environment
 
-- Where: live demo, local build or Docker
+- Where: demo site, local build or Docker
 - Browser and device:
 - Commit or version (from `/api/health`):
 

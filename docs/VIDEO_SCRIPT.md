@@ -1,6 +1,6 @@
 # Demo video script
 
-Target length about 3 minutes, which fits both AI for Medicine (at least 60 seconds) and Teens in AI (2 to 5 minutes). Recorded on the live demo at https://dentalclarity-demo.fly.dev in a desktop browser at 1440 by 900, with Present mode shown in a tablet-sized window. Lines in quotes are voice-over. Times are approximate.
+Target length about 3 minutes, which fits both AI for Medicine (at least 60 seconds) and Teens in AI (2 to 5 minutes). Recorded on the full app in demo mode, run locally as in the [README](../README.md#demo-mode), in a desktop browser at 1440 by 900, with Present mode shown in a tablet-sized window. Lines in quotes are voice-over. Times are approximate.
 
 ## 0:00 to 0:20, the problem
 
@@ -42,7 +42,7 @@ Screen: the ClarityEval report table from docs/RESULTS.md.
 
 Screen: README, the clinical use section, then the logo.
 
-"DentalClarity is a prototype. One dentist has read through the knowledge base, but it isn't ready for real patient data. The code, the benchmark and the live demo are all open. Thanks for watching."
+"DentalClarity is a prototype. One dentist has read through the knowledge base, but it isn't ready for real patient data. The code, the benchmark and the demo are all open. Thanks for watching."
 
 ## Recording notes
 

@@ -78,3 +78,6 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: cargo clippy -p dc-web --target wasm32-unknown-unknown -- -D warnings
       - run: cargo test -p dc-web
+      # The static demo (docs/STATIC_DEMO.md) is a second build of the app.
+      - run: cargo clippy -p dc-web --target wasm32-unknown-unknown --features static-demo -- -D warnings
+      - run: cargo test -p dc-web --features static-demo

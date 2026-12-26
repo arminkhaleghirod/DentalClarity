@@ -1,11 +1,11 @@
 //! Calls made by the patient screens. Only `/api/present/*` endpoints are
 //! used here; the present-session cookie is the only credential.
 
+use crate::net::{Request, Response};
 use dc_core::api::ApiError;
 use dc_core::content::ReadingLevel;
 use dc_core::present::{ExitPresentResponse, PatientView, SENTENCE_OFFSETS_HEADER, VariantRequest};
 use dc_core::qa::{AskRequest, AskResponse, QaConversation};
-use gloo_net::http::{Request, Response};
 use leptos::wasm_bindgen::JsCast;
 use serde::Serialize;
 use serde::de::DeserializeOwned;
@@ -147,6 +147,15 @@ pub async fn questions() -> Result<QaConversation, Failure> {
     finish(response).await
 }
 
+/// The questions the static demo has recorded answers to.
+pub async fn example_questions() -> Result<Vec<String>, Failure> {
+    let response = Request::get("/api/present/qa/examples")
+        .send()
+        .await
+        .map_err(network)?;
+    finish(response).await
+}
+
 /// Asks one question about the presentation.
 pub async fn ask(question: String) -> Result<AskResponse, Failure> {
     let response = Request::post("/api/present/qa")
@@ -194,8 +203,12 @@ pub async fn narration(keys: &[String]) -> Result<BlockAudio, Failure> {
     if offsets_ms.len() != keys.len() {
         return Err(unplayable("The narration timing was missing."));
     }
+    let mime = response
+        .headers()
+        .get("content-type")
+        .unwrap_or_else(|| "audio/wav".into());
     let bytes = response.binary().await.map_err(network)?;
-    let url = object_url(&bytes, "audio/wav")
+    let url = object_url(&bytes, &mime)
         .ok_or_else(|| unplayable("The browser could not prepare this clip."))?;
     Ok(BlockAudio { url, offsets_ms })
 }

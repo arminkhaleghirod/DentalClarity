@@ -5,6 +5,7 @@
 //! user lands on the sign-in or lock screen. A staff write refused with
 //! `bad_csrf` re-reads the session for a fresh token and is sent once more.
 
+use crate::net::{Request, Response};
 use dc_core::api::{
     ApiError, HealthResponse, LoginRequest, PatientDetail, PatientListItem, PatientRow,
     PracticeSettings, SessionInfo, SetupRequest, UnlockSessionRequest,
@@ -19,7 +20,6 @@ use dc_core::presentation::{
 };
 use dc_core::qa::StaffQuestions;
 use dc_core::setup::{SetupCheckRequest, SetupCheckResponse};
-use gloo_net::http::{Request, Response};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use std::cell::RefCell;
@@ -351,6 +351,15 @@ pub fn booklet_href(id: &str, version: Option<u32>) -> String {
         Some(v) => format!("{base}?version={v}"),
         None => base,
     }
+}
+
+/// The booklet of the presentation in the editor, or why it cannot be
+/// exported. Only the static demo, whose booklets are recorded, refuses.
+pub fn editor_booklet(p: &PresentationView) -> Result<String, &'static str> {
+    #[cfg(feature = "static-demo")]
+    return crate::replay::booklet_href(p);
+    #[cfg(not(feature = "static-demo"))]
+    Ok(booklet_href(&p.id, p.read_only.then_some(p.version)))
 }
 
 pub async fn presentations() -> Result<Vec<PresentationSummary>, Failure> {

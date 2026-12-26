@@ -8,6 +8,11 @@ license.workspace = true
 repository.workspace = true
 publish = false
 
+[features]
+# Build for static hosting (docs/STATIC_DEMO.md): the app answers its API
+# calls in the browser from the recordings in `demo/`, with no server.
+static-demo = ["dep:serde_json", "web-sys/Storage"]
+
 [dependencies]
 console_error_panic_hook = "0.1"
 dc-core.workspace = true
@@ -16,4 +21,8 @@ gloo-net = { version = "0.8", default-features = false, features = ["http", "jso
 leptos = { version = "0.8", features = ["csr"] }
 leptos_router = "0.8"
 serde.workspace = true
+serde_json = { workspace = true, optional = true }
 web-sys = { version = "0.3", features = ["File", "FileList", "Blob", "HtmlInputElement"] }
+
+[dev-dependencies]
+serde_json.workspace = true

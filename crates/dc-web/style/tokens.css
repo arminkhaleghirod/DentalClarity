@@ -4,6 +4,9 @@
  * practice's own colors.
  */
 :root {
+  /* Height of the static demo's strip above every screen; none elsewhere. */
+  --strip-height: 0px;
+
   /* Staff palette */
   --color-primary: #2a7dd1;
   --color-primary-strong: #1c5fa8;

@@ -8,6 +8,7 @@
 use super::api;
 use super::narration::use_narrator;
 use crate::motion::{DUR_BASE_MS, after_exit};
+use crate::site;
 use dc_core::qa::{AnswerKind, QaAnswer, QaConversation, QaTurn};
 use leptos::ev::{KeyboardEvent, SubmitEvent};
 use leptos::html;
@@ -111,6 +112,15 @@ fn AskDrawer(close: Callback<()>, closing: Signal<bool>) -> impl IntoView {
                 .is_some_and(|c| c.available && c.questions_left > 0)
         })
     };
+    // The static demo answers a few recorded questions and takes no others.
+    let examples = RwSignal::new(Vec::<String>::new());
+    if site::RECORDED {
+        spawn_local(async move {
+            if let Ok(questions) = api::example_questions().await {
+                examples.try_set(questions);
+            }
+        });
+    }
     let send = move || {
         let question = draft.get_untracked().trim().to_owned();
         if question.is_empty() || busy.get_untracked() || !can_ask() {
@@ -240,7 +250,28 @@ fn AskDrawer(close: Callback<()>, closing: Signal<bool>) -> impl IntoView {
                     Some(c) if c.questions_left == 0 => Some("You've reached the number of questions for this visit. The front desk will be happy to answer more."),
                     _ => None,
                 }).map(|m| view! { <p class="p-ask-unavailable">{m}</p> })}
-                <div class="p-ask-row">
+                {site::RECORDED.then(|| view! {
+                    <div class="p-ask-examples">
+                        <p>"This demo has recorded answers to the questions below. Typing your own question needs the full app."</p>
+                        {move || {
+                            let asked: Vec<String> = conversation.with(|c| c.as_ref()
+                                .map(|c| c.turns.iter().map(|t| t.question.clone()).collect())
+                                .unwrap_or_default());
+                            examples.get().into_iter().filter(|q| !asked.contains(q)).map(|q| {
+                                let question = q.clone();
+                                view! {
+                                    <button type="button" class="p-ask-example"
+                                        disabled=move || busy.get() || !can_ask()
+                                        on:click=move |_| {
+                                            draft.set(question.clone());
+                                            send();
+                                        }>{q}</button>
+                                }
+                            }).collect_view()
+                        }}
+                    </div>
+                })}
+                <div class="p-ask-row" hidden=site::RECORDED>
                     <label class="visually-hidden" for="p-ask-input">"Your question"</label>
                     <textarea id="p-ask-input" class="p-ask-input" node_ref=input rows="1"
                         placeholder="Type a question..."

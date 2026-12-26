@@ -79,7 +79,11 @@ fn Report(report: AnalyticsResponse) -> impl IntoView {
     view! {
         {report.sample.then(|| view! {
             <p class="analytics-sample reveal" role="note">
-                "Includes sample activity from a made-up office so the demo has something to show. Your own activity in this demo is added on top."
+                {if crate::site::RECORDED {
+                    "Sample activity from a made-up office, saved when this demo was recorded. Your own activity here is not counted."
+                } else {
+                    "Includes sample activity from a made-up office so the demo has something to show. Your own activity in this demo is added on top."
+                }}
             </p>
         })}
         <section class="stat-cards reveal" aria-label="Summary">
@@ -264,7 +268,7 @@ fn PresentedTable(rows: Vec<PresentedRow>) -> impl IntoView {
         return view! {
             <div class="notice empty-state reveal">
                 <p>"No presentation has been shown in this period. Open a ready presentation and choose Present."</p>
-                <A href="/presentations" attr:class="button">"Open presentations"</A>
+                <A href=crate::site::path("/presentations") attr:class="button">"Open presentations"</A>
             </div>
         }
         .into_any();

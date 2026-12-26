@@ -72,6 +72,9 @@ impl Variants {
             match result {
                 Ok(view) => {
                     let pending = view.pending();
+                    if crate::site::RECORDED {
+                        self.notice.try_set(recording_gap(&view, level));
+                    }
                     self.current.try_set(Some(view));
                     if pending {
                         self.poll(request, language, level, 0);
@@ -122,6 +125,27 @@ impl Variants {
             POLL_EVERY,
         );
     }
+}
+
+/// What the static demo did not record for a view, said once it is opened.
+fn recording_gap(view: &PatientView, wanted: ReadingLevel) -> Option<String> {
+    let name = native_name(&view.language);
+    if view.reading_level != wanted {
+        return Some(format!(
+            "This demo recorded {name} at the Standard level only."
+        ));
+    }
+    let narrated = view
+        .sections
+        .iter()
+        .flat_map(|s| &s.blocks)
+        .flat_map(|b| &b.sentences)
+        .any(|s| !s.audio_key.is_empty());
+    (!narrated).then(|| {
+        format!(
+            "This demo has no recorded narration for {name} at this reading level. The full app reads every language aloud."
+        )
+    })
 }
 
 pub fn use_variants() -> Variants {

@@ -27,6 +27,10 @@ cargo test
 
 cargo clippy -p dc-web --target wasm32-unknown-unknown -- -D warnings
 cargo test -p dc-web
+
+# The same app built as the static demo (docs/STATIC_DEMO.md)
+cargo clippy -p dc-web --target wasm32-unknown-unknown --features static-demo -- -D warnings
+cargo test -p dc-web --features static-demo
 ```
 
 Tests need no network and no API key. ClarityEval runs call paid models and never run in CI.

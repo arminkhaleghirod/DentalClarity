@@ -26,7 +26,7 @@ use narration::Narrator;
 /// Whether the current page belongs to Present mode.
 pub fn is_present_path() -> bool {
     let path = window().location().pathname().unwrap_or_default();
-    path == "/present" || path.starts_with("/present/")
+    crate::site::local(&path).is_some_and(|p| p == "/present" || p.starts_with("/present/"))
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

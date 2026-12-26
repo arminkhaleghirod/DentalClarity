@@ -37,7 +37,7 @@ pub fn PresentationsPage() -> impl IntoView {
                 <Show when=move || !empty() fallback=|| view! {
                     <div class="notice empty-state reveal">
                         <p>"No presentations yet. Create one from a patient's treatment plan."</p>
-                        <A href="/patients" attr:class="button">"Find a patient"</A>
+                        <A href=crate::site::path("/patients") attr:class="button">"Find a patient"</A>
                     </div>
                 }>
                     <PresentationTable rows />

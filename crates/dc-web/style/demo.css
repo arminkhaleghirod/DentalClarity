@@ -1,0 +1,88 @@
+/*
+ * The static demo (docs/STATIC_DEMO.md): the strip above every screen and
+ * the example questions. The strip only exists in that build.
+ */
+
+:root:has(.recorded-strip) {
+  --strip-height: 34px;
+}
+
+.recorded-strip {
+  position: sticky;
+  top: 0;
+  z-index: 45;
+  height: var(--strip-height);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 0 14px;
+  background: #1b3a5c;
+  color: #ffffff;
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.recorded-strip p {
+  margin: 0;
+}
+
+.recorded-strip button {
+  flex: none;
+  padding: 3px 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.recorded-strip button:focus-visible {
+  outline-color: #ffffff;
+}
+
+@media (max-width: 599px) {
+  :root:has(.recorded-strip) {
+    --strip-height: 50px;
+  }
+}
+
+.segment.unavailable {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.p-ask-examples {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.p-ask-examples p {
+  margin: 0 0 2px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #475467;
+}
+
+.p-ask-example {
+  padding: 9px 12px;
+  border: 1px solid #d0d5dd;
+  border-radius: 10px;
+  background: #ffffff;
+  color: var(--brand-primary);
+  font-size: 14px;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+}
+
+.p-ask-example:hover {
+  background: #f5f7fa;
+}
+
+.p-ask-row[hidden] {
+  display: none;
+}

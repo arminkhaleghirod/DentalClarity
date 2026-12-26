@@ -230,7 +230,7 @@ fn unlock_message(failure: &api::Failure) -> String {
 /// Sends the browser back to the patient screen. Replace, not assign, so
 /// Back from Present does not land on this lock screen.
 fn return_to_present() {
-    let _ = window().location().replace("/present");
+    let _ = window().location().replace(&crate::site::path("/present"));
 }
 
 /// The lock screen. While a patient is viewing a presentation it offers the
@@ -440,7 +440,7 @@ pub fn Locked(practice_name: String) -> impl IntoView {
                         <p class="auth-text">
                             "This browser is showing a presentation to a patient, so the staff workspace is locked."
                         </p>
-                        <a class="button primary" href="/present"
+                        <a class="button primary" href=crate::site::path("/present")
                             on:click=move |ev| {
                                 ev.prevent_default();
                                 return_to_present();

@@ -1,6 +1,8 @@
-# Deploying the public demo
+# Deploying demo mode
 
-The demo runs as one container: the `dentalclarity` server with the web app embedded, the synthetic practice and the knowledge base. It uses synthetic data only. Do not use this image for clinical mode or real patient records.
+The public demo at https://arminkhaleghirod.github.io/DentalClarity/ is a static site that replays recordings and needs none of this; see [docs/STATIC_DEMO.md](../docs/STATIC_DEMO.md). This folder is for hosting the full app in demo mode, where text and narration are generated live.
+
+It runs as one container: the `dentalclarity` server with the web app embedded, the synthetic practice and the knowledge base. It uses synthetic data only. Do not use this image for clinical mode or real patient records.
 
 Files in this folder:
 
@@ -8,7 +10,7 @@ Files in this folder:
 |---|---|
 | `Dockerfile` | Multi-stage build: web app and server, then a Debian slim runtime |
 | `entrypoint.sh` | Runs the server as uid 10001, fixing `/data` ownership first when started as root |
-| `fly.toml` | Fly.io configuration of the live demo at https://dentalclarity-demo.fly.dev |
+| `fly.toml` | Fly.io configuration, as used for the app `dentalclarity-demo` |
 
 The repository root has a `.dockerignore` that keeps `target/`, `.env`, `.local/`, `data/`, `eval/runs` and `eval/heldout` out of the build context.
 
@@ -43,7 +45,7 @@ Open http://localhost:8080. Check health with `curl http://localhost:8080/api/he
 
 | Variable | Set in image | Notes |
 |---|---|---|
-| `DC_MODE` | `demo` | Keep `demo`. The image is for the public demo only. |
+| `DC_MODE` | `demo` | Keep `demo`. The image is for demo mode only. |
 | `DC_BIND` | `0.0.0.0:8080` | The port the platform's proxy forwards to |
 | `DC_DATA_DIR` | `/data` | SQLite database and narration cache. Mount a persistent volume here. |
 | `DC_FIXTURE` | `/app/fixtures/synthetic/practice.toml` | Synthetic practice |
@@ -68,7 +70,7 @@ Every host for this demo terminates TLS at its own proxy and forwards plain HTTP
 
 ## Deploying to Fly.io
 
-The live demo runs from `deploy/fly.toml` as the app `dentalclarity-demo` in Ashburn (`iad`). Install `flyctl` and sign in with `fly auth login` first. Run every command from the repository root.
+`deploy/fly.toml` describes the app `dentalclarity-demo` in Ashburn (`iad`). Install `flyctl` and sign in with `fly auth login` first. Run every command from the repository root.
 
 1. To deploy your own copy, pick an app name and change `app` and `DC_PUBLIC_ORIGIN` in `deploy/fly.toml`. Change `primary_region` if you want one other than `iad`.
 2. Create the app without deploying: `fly apps create <app-name>`.

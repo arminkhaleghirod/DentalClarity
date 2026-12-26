@@ -36,15 +36,15 @@ a {
 
 .shell {
   display: flex;
-  min-height: 100vh;
+  min-height: calc(100vh - var(--strip-height));
 }
 
 /* The sidebar stays in view while long pages scroll. */
 .sidebar {
   position: sticky;
-  top: 0;
+  top: var(--strip-height);
   align-self: flex-start;
-  height: 100vh;
+  height: calc(100vh - var(--strip-height));
   overflow-y: auto;
   width: var(--sidebar-width);
   flex: none;
@@ -399,7 +399,7 @@ a {
 /* Sign-in, setup and lock screens */
 
 .auth-page {
-  min-height: 100vh;
+  min-height: calc(100vh - var(--strip-height));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1005,7 +1005,7 @@ a.button {
 /* Full-width sub-pages: create presentation (2b) and preview (2c) */
 
 .subpage {
-  min-height: 100vh;
+  min-height: calc(100vh - var(--strip-height));
   display: flex;
   flex-direction: column;
   background: var(--color-surface-sunken);
@@ -1443,7 +1443,7 @@ a.button {
 .editor-grid {
   flex: 1;
   min-height: 0;
-  height: calc(100vh - 68px);
+  height: calc(100vh - var(--strip-height) - 68px);
   display: grid;
   grid-template-columns:
     clamp(240px, 12vw + 86px, 320px)
@@ -2695,7 +2695,7 @@ a.button {
 /* First-launch setup wizard (UI_SPEC 5.8): stepper on the left, one step
    at a time on the right, Back and Continue in the footer. */
 .wizard {
-  min-height: 100vh;
+  min-height: calc(100vh - var(--strip-height));
   display: grid;
   grid-template-columns: 260px minmax(0, 1fr);
   background: var(--color-surface);

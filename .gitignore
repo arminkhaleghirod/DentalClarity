@@ -1,6 +1,7 @@
 # Build output
 /target/
 /crates/dc-web/dist/
+/dist-pages/
 
 # Secrets and local configuration. Never commit API keys or credentials.
 .env

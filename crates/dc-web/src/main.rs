@@ -12,6 +12,7 @@ mod history;
 mod icons;
 mod logo;
 mod motion;
+mod net;
 mod pages;
 mod patients;
 mod poll;
@@ -19,10 +20,13 @@ mod present;
 mod presentations;
 mod progress;
 mod questions;
+#[cfg(feature = "static-demo")]
+mod replay;
 mod session;
 mod settings;
 mod setup;
 mod shell;
+mod site;
 
 use dc_core::api::SessionState;
 use leptos::prelude::*;
@@ -33,6 +37,9 @@ use session::SessionContext;
 fn main() {
     console_error_panic_hook::set_once();
     motion::silence_skipped_transitions();
+    if site::RECORDED {
+        leptos::mount::mount_to_body(shell::RecordedStrip);
+    }
     // `/present` is the patient tree: no staff session, shell or router.
     if present::is_present_path() {
         leptos::mount::mount_to_body(present::PresentApp);
@@ -98,7 +105,7 @@ enum Gate {
 #[component]
 fn Workspace() -> impl IntoView {
     view! {
-        <Router>
+        <Router base=site::BASE>
             <RouteFocus />
             <Routes transition=true fallback=|| view! { <shell::StaffShell><pages::NotFound /></shell::StaffShell> }>
                 <Route path=path!("/patients/:key/plans/:plan/new") view=create::CreatePresentationPage />

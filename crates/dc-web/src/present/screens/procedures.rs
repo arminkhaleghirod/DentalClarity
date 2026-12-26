@@ -265,7 +265,7 @@ fn Illustration(category: Option<String>) -> impl IntoView {
     let (src, alt) = illustration_for(category.as_deref());
     view! {
         <figure class="p-illustration">
-            <img class="p-illustration-img" src=src alt=alt width="480" height="300" />
+            <img class="p-illustration-img" src=crate::site::path(&src) alt=alt width="480" height="300" />
             <figcaption class="p-illustration-caption">"Educational drawing, not your X-ray."</figcaption>
         </figure>
     }

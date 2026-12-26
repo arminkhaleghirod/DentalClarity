@@ -17,7 +17,7 @@ use std::time::Duration;
 
 /// Path of the presentation preview.
 pub fn presentation_href(id: &str) -> String {
-    format!("/presentations/{}", api::encode(id))
+    crate::site::path(&format!("/presentations/{}", api::encode(id)))
 }
 
 pub(crate) fn stage_text(stage: SectionStage) -> &'static str {
@@ -257,7 +257,9 @@ pub fn GenerationProgress(
                 }
             }
             <p class="progress-foot">
-                {move || if demo() {
+                {move || if crate::site::RECORDED {
+                    "This replays a recorded run at its original speed. No model is called."
+                } else if demo() {
                     "You can close this tab. Generation keeps running on the demo server."
                 } else {
                     "You can close this tab. Generation keeps running on the practice server."

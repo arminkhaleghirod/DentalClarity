@@ -3,4 +3,8 @@
 *.woff2 binary
 *.ttf binary
 *.pdf binary
+*.mp3 binary
+# Recorded API answers for the static demo, one line per file.
+crates/dc-web/demo/**/*.json -diff linguist-generated
+crates/dc-web/demo/*.json -diff linguist-generated
 *.wasm binary

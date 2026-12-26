@@ -44,8 +44,8 @@
   --p-measure: 68ch;
 
   position: relative;
-  min-height: 100vh;
-  height: 100vh;
+  min-height: calc(100vh - var(--strip-height));
+  height: calc(100vh - var(--strip-height));
   background: #ffffff;
   color: #101828;
   font-size: var(--p-fs-body);

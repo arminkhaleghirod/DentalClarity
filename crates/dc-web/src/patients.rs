@@ -13,7 +13,7 @@ use std::time::Duration;
 
 /// Path of the patient page.
 pub fn patient_href(key: &str) -> String {
-    format!("/patients/{}", api::encode(key))
+    crate::site::path(&format!("/patients/{}", api::encode(key)))
 }
 
 #[component]
@@ -126,7 +126,7 @@ pub fn PatientPage() -> impl IntoView {
 pub fn Breadcrumb(name: Option<String>) -> impl IntoView {
     view! {
         <nav class="breadcrumb" aria-label="Breadcrumb">
-            <A href="/patients">"Patients"</A>
+            <A href=crate::site::path("/patients")>"Patients"</A>
             {name.map(|n| view! {
                 <span class="crumb-sep" aria-hidden="true">"›"</span>
                 <span aria-current="page">{n}</span>
@@ -191,8 +191,8 @@ fn PatientView(patient: PatientDetail) -> impl IntoView {
                 match all.get(selected.get()).cloned() {
                     Some(plan) => {
                         let create_href = format!(
-                            "/patients/{}/plans/{}/new",
-                            api::encode(&patient_key),
+                            "{}/plans/{}/new",
+                            patient_href(&patient_key),
                             api::encode(&plan.plan_key)
                         );
                         let has_unknown = plan_has_unknown(&plan);

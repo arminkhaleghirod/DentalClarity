@@ -136,5 +136,6 @@ Typst 0.15 is compiled in-process from `crates/dc-booklet/templates/booklet.typ`
 
 ## 10. Deployment
 
-- **Demo**: a multi-stage Dockerfile (build Trunk bundle → build server → distroless runtime). Host chosen later (DECISIONS D6).
+- **Demo site**: a static build of the web app on GitHub Pages that replays recordings (DECISIONS D6 and E41, [STATIC_DEMO.md](STATIC_DEMO.md)).
+- **Demo mode**: a multi-stage Dockerfile (build Trunk bundle → build server → distroless runtime).
 - **Clinical (Windows)**: `dentalclarity.exe service install|uninstall|run` (DECISIONS E28), HTTPS with rustls (E29), a firewall rule for the LAN port, data in ProgramData, and an Inno Setup installer (E31, [deploy/windows/README.md](../deploy/windows/README.md)). It is installed on the OD server by default; a separate host is documented as the safer alternative.

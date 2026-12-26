@@ -4,6 +4,7 @@
 
 use crate::api;
 use crate::format::timestamp;
+use crate::progress::presentation_href;
 use dc_core::presentation::PresentationView;
 use dc_core::versions::{SourceState, VersionCause, VersionSummary};
 use leptos::prelude::*;
@@ -22,7 +23,7 @@ fn cause_label(cause: VersionCause) -> &'static str {
 pub fn VersionBanner(data: RwSignal<PresentationView>) -> impl IntoView {
     move || {
         data.with(|p| {
-            let current_href = format!("/presentations/{}", api::encode(&p.id));
+            let current_href = presentation_href(&p.id);
             let read_only = p.read_only.then(|| {
                 view! {
                     <div class="version-banner changed" role="status">
@@ -78,9 +79,9 @@ pub fn HistoryDrawer(id: String, on_close: Callback<()>) -> impl IntoView {
     };
     let entry = move |v: VersionSummary| {
         let href = if v.current {
-            format!("/presentations/{}", api::encode(&id))
+            presentation_href(&id)
         } else {
-            format!("/presentations/{}?version={}", api::encode(&id), v.version)
+            format!("{}?version={}", presentation_href(&id), v.version)
         };
         let booklet = api::booklet_href(&id, (!v.current).then_some(v.version));
         view! {
@@ -105,7 +106,11 @@ pub fn HistoryDrawer(id: String, on_close: Callback<()>) -> impl IntoView {
                         on:click=move |_| on_close.run(())>
                         {if v.current { "Open" } else { "Open read-only" }}
                     </A>
-                    <a class="link-button" href=booklet download>"Booklet"</a>
+                    // The static demo exports from the editor, which knows
+                    // whether a recorded booklet matches.
+                    {(!crate::site::RECORDED).then(|| view! {
+                        <a class="link-button" href=booklet download>"Booklet"</a>
+                    })}
                 </div>
             </li>
         }

@@ -2,7 +2,7 @@
 
 Draft of the written description for the AI for Medicine hackathon. Figures come from the final held-out ClarityEval run ([RESULTS.md](RESULTS.md)) and are not estimates.
 
-- Live demo: https://dentalclarity-demo.fly.dev (no sign-in, synthetic data)
+- Demo: https://arminkhaleghirod.github.io/DentalClarity/ (no sign-in, synthetic data; replays text and narration recorded from the full app)
 - Code: https://github.com/arminkhaleghirod/DentalClarity
 - Video: `TBD`
 
@@ -123,4 +123,4 @@ Gaps: tooth numbers inside the chart are drawn at 8.5 to 10 px (the planned teet
 
 ## Built with
 
-Rust, Axum, Tokio, SQLx with SQLite, Leptos (WebAssembly), Trunk, OpenRouter (`deepseek/deepseek-v4.1-flash-1017` for text, `heygen/heygen-voice-1-turbo` for narration), Fly.io. Full attribution is in the [README](../README.md#credits-and-attribution).
+Rust, Axum, Tokio, SQLx with SQLite, Leptos (WebAssembly), Trunk, OpenRouter (`deepseek/deepseek-v4.1-flash-1017` for text, `heygen/heygen-voice-1-turbo` for narration), GitHub Pages for the demo site. Full attribution is in the [README](../README.md#credits-and-attribution).

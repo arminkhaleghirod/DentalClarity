@@ -9,6 +9,7 @@ use crate::patients::{
     PatientHead, PlanChip, PlanNotes, PlanTable, patient_href, plan_has_unknown,
 };
 use crate::progress::GenerationProgress;
+use crate::site;
 use dc_core::api::{PatientDetail, PlanDetail};
 use dc_core::content::ReadingLevel;
 use dc_core::language::LANGUAGES;
@@ -72,11 +73,11 @@ pub fn CreatePresentationPage() -> impl IntoView {
 fn SubpageBar(name: Option<String>, patient_key: String) -> impl IntoView {
     view! {
         <header class="subbar">
-            <A href="/" attr:class="wordmark subbar-wordmark" attr:aria-label="DentalClarity dashboard">
+            <A href=crate::site::path("/") attr:class="wordmark subbar-wordmark" attr:aria-label="DentalClarity dashboard">
                 <Logo />
             </A>
             <nav class="breadcrumb" aria-label="Breadcrumb">
-                <A href="/patients">"Patients"</A>
+                <A href=crate::site::path("/patients")>"Patients"</A>
                 {name.map(|n| view! {
                     <span class="crumb-sep" aria-hidden="true">"›"</span>
                     <A href=patient_href(&patient_key)>{n}</A>
@@ -184,14 +185,15 @@ fn CreateView(patient: PatientDetail, plan: PlanDetail) -> impl IntoView {
                         <span id="level-label" class="setting-label">"Reading level"</span>
                         <div class="segmented" role="radiogroup" aria-labelledby="level-label">
                             {[ReadingLevel::Simple, ReadingLevel::Standard, ReadingLevel::Detailed].into_iter().map(|option| view! {
-                                <label class="segment" class:selected=move || level.get() == option>
+                                <label class="segment" class:selected=move || level.get() == option
+                                    class:unavailable=site::RECORDED && option != ReadingLevel::Standard>
                                     <input
                                         type="radio"
                                         name="reading-level"
                                         class="visually-hidden"
                                         value=option.to_string()
                                         prop:checked=move || level.get() == option
-                                        disabled=locked
+                                        disabled=move || locked() || (site::RECORDED && option != ReadingLevel::Standard)
                                         on:change=move |_| level.set(option)
                                     />
                                     {level_label(option)}
@@ -199,6 +201,11 @@ fn CreateView(patient: PatientDetail, plan: PlanDetail) -> impl IntoView {
                             }).collect_view()}
                         </div>
                     </div>
+                    {site::RECORDED.then(|| view! {
+                        <p class="setting-help">
+                            "This demo recorded presentations written at the Standard level. The patient screens can switch to other levels."
+                        </p>
+                    })}
                 </section>
                 {move || match started.get() {
                     Some(job) => view! {

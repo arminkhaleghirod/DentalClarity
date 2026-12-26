@@ -10,13 +10,13 @@ Turns the treatment plan a dentist has already written into a clear, narrated ex
 [![CI](https://github.com/arminkhaleghirod/DentalClarity/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/arminkhaleghirod/DentalClarity/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 [![Rust 1.88+](https://img.shields.io/badge/rust-1.88%2B-orange?logo=rust)](https://www.rust-lang.org)
-[![Live demo](https://img.shields.io/badge/live%20demo-dentalclarity--demo.fly.dev-2A7DD1)](https://dentalclarity-demo.fly.dev)
+[![Demo](https://img.shields.io/badge/demo-recorded%20walkthrough-2A7DD1)](https://arminkhaleghirod.github.io/DentalClarity/)
 
-### [Try the live demo](https://dentalclarity-demo.fly.dev)
+### [Try the demo](https://arminkhaleghirod.github.io/DentalClarity/)
 
-The demo uses a fictional practice with made-up patients. No sign-in is needed.
+The demo is the real web app on a fictional practice with made-up patients, running in your browser without a server. The AI text and narration were recorded from the full app and are replayed; nothing is generated live. No sign-in is needed. [What it covers](docs/STATIC_DEMO.md).
 
-<a href="https://dentalclarity-demo.fly.dev"><img src="docs/screenshots/present-at-a-glance.png" alt="The patient's At a glance screen: a tooth chart with teeth 14, 19 and 30 highlighted, a short summary of the two treatment phases, and the estimated patient share." width="100%"></a>
+<a href="https://arminkhaleghirod.github.io/DentalClarity/"><img src="docs/screenshots/present-at-a-glance.png" alt="The patient's At a glance screen: a tooth chart with teeth 14, 19 and 30 highlighted, a short summary of the two treatment phases, and the estimated patient share." width="100%"></a>
 
 DentalClarity reads the plan from the practice management system and turns it into a presentation: which teeth are involved, what each procedure is, how the phases fit together, what it is estimated to cost, and what happens next. Each explanation can be read aloud.
 
@@ -63,7 +63,7 @@ The costs screen is built from the snapshot alone, with no model call.
 - Language and reading level: controls in the header switch between ten languages and three reading levels (simple, standard, detailed). Other languages and levels are derived from the staff-approved English text and checked again before they are shown; a section that fails stays in English with a label.
 - Ask a question: a drawer where the patient types a question. Answers come only from the plan, the approved text and the knowledge base, and cite them. Clinical questions are passed to the dental team, and urgent symptoms get a fixed message to contact the practice before any model is called.
 
-The patient screens carry the practice's name and colors, not the DentalClarity brand. All of this works in the [live demo](https://dentalclarity-demo.fly.dev): open a ready presentation and choose Present.
+The patient screens carry the practice's name and colors, not the DentalClarity brand. You can walk through these screens in the [demo](https://arminkhaleghirod.github.io/DentalClarity/): create a presentation, then choose Present. Two things are limited there: Ask a question offers a few recorded questions, and narration is recorded for some languages and levels only.
 
 ## What staff see
 
@@ -182,7 +182,7 @@ The screenshots come from a local demo server and can be regenerated with [scrip
 
 ### Run locally
 
-DentalClarity runs on your own AWS account: Amazon Bedrock writes and reviews the text, and Amazon Polly reads it aloud. OpenRouter is used only by the public demo.
+DentalClarity runs on your own AWS account: Amazon Bedrock writes and reviews the text, and Amazon Polly reads it aloud. OpenRouter is used only in demo mode.
 
 Requirements:
 
@@ -211,7 +211,7 @@ Run the tests with `cargo test`. They need no network or AWS account.
 
 ### Demo mode
 
-The [live demo](https://dentalclarity-demo.fly.dev) runs in demo mode: synthetic data only, no sign-in, and OpenRouter as the model provider. To run it locally, build the web app as above and start the server with an OpenRouter key:
+Demo mode runs the full app on synthetic data only, with no sign-in and OpenRouter as the model provider. Presentations, translations, answers and narration are generated live, unlike in the [recorded demo](https://arminkhaleghirod.github.io/DentalClarity/). To run it, build the web app as above and start the server with an OpenRouter key:
 
 ```sh
 OPENROUTER_API_KEY=<key> cargo run -p dc-server
@@ -233,13 +233,23 @@ docker run --rm -p 8080:8080 \
 
 Open http://localhost:8080. The image is for demo mode only. [deploy/README.md](deploy/README.md) covers the environment variables, the budget guard and deploying to Fly.io.
 
+### Recorded demo
+
+The [demo site](https://arminkhaleghirod.github.io/DentalClarity/) is a static build of the web app, published to GitHub Pages from `main`. Build it with:
+
+```sh
+node scripts/pages-demo/build.mjs
+```
+
+The site is written to `dist-pages`. [docs/STATIC_DEMO.md](docs/STATIC_DEMO.md) describes how it works, what it leaves out and how to record it again.
+
 ### Modes
 
 | | Demo | Clinical |
 |---|---|---|
 | Data | Synthetic practice only | Open Dental, read-only |
 | AI provider | OpenRouter | The practice's own AWS account (Bedrock and Polly) |
-| Intended for | The public demo and development | A practice network, once the gaps below are closed |
+| Intended for | Trying the full app and development | A practice network, once the gaps below are closed |
 
 ## Repository layout
 
@@ -257,8 +267,8 @@ Open http://localhost:8080. The image is for demo mode only. [deploy/README.md](
 | `knowledge` | Procedure code map and knowledge entries |
 | `assets` | Logo, brand files and procedure illustrations |
 | `eval` | ClarityEval dev cases and the held-out commitment |
-| `deploy` | Dockerfile, entrypoint and Fly.io configuration for the demo; `deploy/windows` has the clinical installer |
-| `scripts` | Helper scripts, such as the screenshot capture |
+| `deploy` | Dockerfile, entrypoint and Fly.io configuration for demo mode; `deploy/windows` has the clinical installer |
+| `scripts` | Helper scripts: the screenshot capture, and recording and building the demo site |
 | `docs` | Product, architecture, AI pipeline, UI, security and evaluation plans |
 
 ## Documentation
@@ -271,7 +281,8 @@ Open http://localhost:8080. The image is for demo mode only. [deploy/README.md](
 - [Security](docs/SECURITY.md)
 - [ClarityEval benchmark](docs/CLARITYEVAL.md)
 - [Implementation plan](docs/IMPLEMENTATION.md)
-- [Deploying the demo](deploy/README.md)
+- [The recorded demo site](docs/STATIC_DEMO.md)
+- [Deploying demo mode](deploy/README.md)
 - [Installing on Windows](deploy/windows/README.md)
 - [Contributing](CONTRIBUTING.md)
 

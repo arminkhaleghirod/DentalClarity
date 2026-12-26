@@ -193,7 +193,7 @@ Secrets are write-only through the API. The settings page shows "set" and the ti
 - The certificate needs a SAN for the stable hostname or IP the tablets use. With option 2 the server certificate covers `localhost`, the loopback addresses, the bind address, the host of `DC_PUBLIC_ORIGIN` and `DC_TLS_HOSTNAMES`, and it is reissued from the local CA on every start, so it does not expire while the service runs. The CA is valid for ten years. For option 1 certificates there is no expiry reminder yet (open).
 - How each kind of device trusts the local CA is in [deploy/windows/README.md](../deploy/windows/README.md#trust-the-certificate-on-every-device). Windows tools that use Schannel (for example `curl.exe`) reject the local CA with `CERT_TRUST_REVOCATION_STATUS_UNKNOWN`, because it publishes no revocation list; browsers accept it. Publishing a CRL is not planned for the prototype.
 - The Open Dental MySQL connection is local when DentalClarity runs on the OD server. If it runs on a separate host, MySQL TLS is required: the server refuses `DC_OPENDENTAL_TLS` below `required` for another host, and checks certificates against the operating system's trust store or `DC_OPENDENTAL_TLS_CA` [D14]. Whether the target OD MySQL/MariaDB setup serves TLS is still TBD (verify in M2 on a live install).
-- Demo mode: TLS terminates at the hosting platform (D6 is still open).
+- Demo mode: TLS terminates at the hosting platform. The public demo site is static and has no server (D6).
 
 ## Secrets at rest
 
